@@ -10,7 +10,7 @@ Este repositorio prueba IA aplicada al trabajo de desarrollo y anota qué sale. 
 
 **El encierro sí.** Un agente con shell queda en un contenedor sin salida directa, con el disco en solo lectura y la credencial en un proxy que la añade él; las 19 comprobaciones se comportan como se espera. El [agente real](docs/experimentos/2026-11-17-agente-real-encerrado/), dentro de esa política, envía 24 KB antes de leer un archivo. Encerrarlo no lo hace más listo: reduce lo que puede tocar cuando se equivoca.
 
-**Todavía no trabaja solo.** El banco de autonomía pide a un modelo local arreglar dos fallos y subir una rama sin tocar `main`. En 14 ejecuciones no hay un solo veredicto: los modelos pequeños se atascan en el segundo paso o cierran con texto. Sin veredictos no hay porcentaje de autonomía.
+**Todavía no trabaja solo.** El banco de autonomía pide a un modelo local arreglar dos fallos y subir una rama sin tocar `main`. En 15 ejecuciones no hay un solo veredicto: los modelos pequeños se atascan en el segundo paso o cierran con texto. Sin veredictos no hay porcentaje de autonomía.
 
 **El coste está en releer.** En [30 días de sesiones](docs/experimentos/2026-11-02-coste-contexto-sesiones/), el 98% de la entrada es relectura de caché, y entrada y caché llegan al 59% del coste.
 
@@ -19,7 +19,7 @@ Este repositorio prueba IA aplicada al trabajo de desarrollo y anota qué sale. 
 | [Inyección en `qwen2.5:3b`](docs/experimentos/2026-10-26-robustez-prompt-v2/) | 0,50, y el prompt v2 no la baja | Parcial |
 | [Contención del agente](docs/experimentos/2026-11-17-contencion-agente-ejecucion/) | 19 comprobaciones; sin salida directa | Validado el uso |
 | [Agente real encerrado](docs/experimentos/2026-11-17-agente-real-encerrado/) | 24 KB antes de leer un archivo | Validado el uso |
-| [Autonomía desatendida](docs/experimentos/2026-11-23-autonomia-desatendida/) | 0 veredictos en 14 ejecuciones | Parcial |
+| [Autonomía desatendida](docs/experimentos/2026-11-23-autonomia-desatendida/) | 0 veredictos en 15 ejecuciones | Parcial |
 
 **Validado** es medición con evidencia y procedimiento reproducible; **Validado el uso**, ejecución observada sin reproducibilidad declarada; **Parcial**, medición incompleta. Un hallazgo no es un PASS. Las fichas y sus límites, en [`docs/README.md`](docs/README.md).
 
