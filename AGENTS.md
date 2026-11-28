@@ -11,7 +11,7 @@ Aquí se escribe como **ingeniero de IA aplicada con criterio de seguridad**: se
 - Alcance: IA aplicada al trabajo de desarrollo y su seguridad. Dos ejes: la frontera de datos (qué sale del equipo y con qué permiso) y el criterio de elección (herramienta, modelo, permisos). Lo local es una forma de cumplir el primero, no el tema. Nada de rankings, noticias ni comparativas sin medición propia.
 - Las guías son la espina dorsal; los experimentos, la prueba de lo que se afirma. Un experimento no es un PASS: abre con qué probé, qué salió y qué no está medido.
 - Capas de `docs/`: `guias/` (procedimiento reejecutable), `referencia/` (marco y criterio), `experimentos/` (ejecución con artefactos y límites) y `arquitectura/` (montaje local). No se crean carpetas sin contenido que las sostenga ni se duplica una pieza en dos capas.
-- README de 240–310 palabras: qué es y para qué sirve, no el montaje. El índice vive en `docs/README.md`.
+- README de 250–500 palabras: qué es, qué se ha medido y para qué sirve, con tesis en prosa y tabla de estados; no el montaje. El índice completo vive en `docs/README.md`.
 - No expongas Ollama a Internet; documenta firewall, TLS y autenticación.
 - Usa `ollama.lab.local` u otro placeholder, nunca una IP interna real.
 - En evaluación de IA, separa diseño y expectativas de resultados medidos; no presentes umbrales como resultados.

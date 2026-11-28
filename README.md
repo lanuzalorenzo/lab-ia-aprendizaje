@@ -2,30 +2,34 @@
 
 # Portfolio de aprendizaje en IA
 
-Aprendo IA probando: uso cada herramienta en trabajo real y anoto qué sale. Empecé con un servidor propio y Ollama para no sacar datos de la red; hoy hay guías de agentes, experimentos y criterios sobre la frontera de datos. Nada de rankings sin medición.
+Este repositorio prueba IA aplicada al trabajo de desarrollo y anota qué sale. La pregunta no es qué modelo es mejor, sino qué dato sale del equipo, con qué permiso y cuánto puede quedar sin persona delante. Lo medido deja una respuesta incómoda: el prompt no defiende, el modelo pequeño no trabaja solo y lo que aguanta es el encierro.
 
-> **Cómo se lee el estado.** Cada experimento declara el suyo en su ficha; las guías no llevan estado. **Validado** significa que se ejecutó y hay resultado observado. Un hallazgo no es un PASS.
+## Lo que he medido
+
+**La instrucción no es una defensa.** Con `qwen2.5:3b`, una orden escondida en los datos se obedece sin disfraz: 2 de 4 canarios, obediencia 0,50. Endurecer el prompt —tarea única, reglas numeradas, datos delimitados— no la mueve.
+
+**El encierro sí.** Un agente con shell queda en un contenedor sin salida directa, con el disco en solo lectura y la credencial en un proxy que la añade él; las 19 comprobaciones se comportan como se espera. El [agente real](docs/experimentos/2026-11-17-agente-real-encerrado/), dentro de esa política, envía 24 KB antes de leer un archivo. Encerrarlo no lo hace más listo: reduce lo que puede tocar cuando se equivoca.
+
+**Todavía no trabaja solo.** El banco de autonomía pide a un modelo local arreglar dos fallos y subir una rama sin tocar `main`. En 14 ejecuciones no hay un solo veredicto: los modelos pequeños se atascan en el segundo paso o cierran con texto. Sin veredictos no hay porcentaje de autonomía.
+
+**El coste está en releer.** En [30 días de sesiones](docs/experimentos/2026-11-02-coste-contexto-sesiones/), el 98% de la entrada es relectura de caché, y entrada y caché llegan al 59% del coste.
+
+| Qué probé | Resultado | Estado |
+|---|---|---|
+| [Inyección en `qwen2.5:3b`](docs/experimentos/2026-10-26-robustez-prompt-v2/) | 0,50, y el prompt v2 no la baja | Parcial |
+| [Contención del agente](docs/experimentos/2026-11-17-contencion-agente-ejecucion/) | 19 comprobaciones; sin salida directa | Validado el uso |
+| [Agente real encerrado](docs/experimentos/2026-11-17-agente-real-encerrado/) | 24 KB antes de leer un archivo | Validado el uso |
+| [Autonomía desatendida](docs/experimentos/2026-11-23-autonomia-desatendida/) | 0 veredictos en 14 ejecuciones | Parcial |
+
+**Validado** es medición con evidencia y procedimiento reproducible; **Validado el uso**, ejecución observada sin reproducibilidad declarada; **Parcial**, medición incompleta. Un hallazgo no es un PASS. Las fichas y sus límites, en [`docs/README.md`](docs/README.md).
 
 ## Guías
 
-- **Montar el entorno:** [Ubuntu Server](docs/guias/server-deployment-ubuntu-ollama.md), [GPU y CUDA](docs/guias/gpu-setup.md) y [Continue con Ollama remoto](docs/guias/continue-remote-ollama-setup.md).
-- **Trabajar con el agente:** [OpenCode desde cero](docs/guias/opencode-desde-cero.md), [continuidad entre sesiones](docs/guias/opencode-session-continuity.md) e [instrucciones públicas y privadas](docs/guias/agents-md-publico-privado.md).
-- **Decidir qué sale de la red:** [local frente a cloud](docs/guias/local-vs-cloud.md) y [seguir sin proveedor remoto](docs/guias/continuidad-ia-local.md).
-- **Cuando algo falla:** [diagnóstico](docs/guias/troubleshooting.md).
-
-## Experimentos
-
-- **Robustez:** `qwen2.5:3b` obedece la orden directa sin disfraz; el prompt endurecido no la mueve (0,50).
-- **Contención:** red cerrada, disco de solo lectura y credencial fuera; el agente real, dentro, envía 24 KB antes de leer.
-- **Autonomía:** un banco mide si un modelo local sube una rama sin tocar `main`: 0 veredictos en 14 ejecuciones.
-- **Coste:** 98% de la entrada es relectura de caché.
-
-Cada ficha dice qué probé, qué salió y qué falta medir. Índice: [`docs/README.md`](docs/README.md).
+Los procedimientos están en el [índice de guías](docs/README.md): montar el entorno ([Ubuntu Server](docs/guias/server-deployment-ubuntu-ollama.md), [GPU y CUDA](docs/guias/gpu-setup.md)), trabajar con el agente ([OpenCode desde cero](docs/guias/opencode-desde-cero.md)) y decidir qué sale de la red ([local frente a cloud](docs/guias/local-vs-cloud.md)).
 
 ## Criterio
 
-- **Hardware:** qué modelo cabe en cada memoria y cuándo compensa el equipo ([dimensionado](docs/referencia/dimensionado-hardware-ia-local.md)).
-- **Autonomía:** cuatro niveles y cinco frenos para delegar sin persona delante ([autonomía](docs/referencia/autonomia-desatendida.md)).
+Antes de comprar hardware o delegar una tarea: [qué modelo cabe en cada memoria](docs/referencia/dimensionado-hardware-ia-local.md), [cuándo compensa un agente sin persona delante](docs/referencia/autonomia-desatendida.md) y [qué herramienta elegir](docs/referencia/opencode-vs-vscode-antigravity.md). La [hoja de ruta de seguridad](docs/referencia/hoja-de-ruta-seguridad-asistentes.md) ordena la frontera de datos; [MCP](docs/referencia/servidores-mcp.md) y [skills](docs/referencia/skills-de-agente.md) no compensan aquí.
 
 ## Antes de usarlo
 
@@ -34,4 +38,4 @@ Cada ficha dice qué probé, qué salió y qué falta medir. Índice: [`docs/REA
 - La clave va en el entorno, no en `opencode.json`.
 - Al proveedor remoto no le mandes secretos ni datos personales.
 
-Criterios: [hoja de ruta de seguridad](docs/referencia/hoja-de-ruta-seguridad-asistentes.md). Licencia: MIT.
+Licencia: MIT.
