@@ -1,0 +1,2 @@
+FALLO versión: VERSION=0.9.0 y CHANGELOG=1.0.0
+TOTAL: 1 fallos
