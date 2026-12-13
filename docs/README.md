@@ -54,6 +54,7 @@ Cada carpeta conserva sus artefactos originales y declara lo que falta. Si se co
 | [`2026-11-22-simulacro-continuidad-ia-local/`](experimentos/2026-11-22-simulacro-continuidad-ia-local/) | Servidor y cliente sin red: respuesta, cliente de trabajo y restauración de los pesos; el servidor del montaje sigue sin inventariar |
 | [`2026-11-23-autonomia-desatendida/`](experimentos/2026-11-23-autonomia-desatendida/) | El andén para medir §7: puerta que rechaza `main`, veredicto y tokens por ejecución. Catorce ejecuciones y ningún veredicto: 0 de 12 en la tanda; Parcial |
 | [`2026-11-coordinacion-sesiones/`](experimentos/2026-11-coordinacion-sesiones/) | Reclamo por directorio, latido y tope: un control y seis casos con sesiones simuladas; la primitiva se mide aparte |
+| [`2026-12-13-ia-local-portatil-sin-avx512/`](experimentos/2026-12-13-ia-local-portatil-sin-avx512/) | Diseño del banco: qué cabe y qué sirve en un portátil sin AVX-512, con OpenCode como prueba de uso. Solo prueba de humo; protocolo sin ejecutar |
 | [`plantilla-experimento.md`](experimentos/plantilla-experimento.md) | Plantilla para registrar un experimento nuevo |
 
 ## Arquitectura (`arquitectura/`)
