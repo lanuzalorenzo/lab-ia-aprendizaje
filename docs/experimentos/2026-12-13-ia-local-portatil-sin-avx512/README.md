@@ -18,7 +18,7 @@ El folleto dice cuánto cabe; la cuesta dice si llega. Aquí se mide la cuesta: 
 |---|---|
 | **Fecha** | 2026-12-13 (diseño) |
 | **Tipo** | Diseño de comparativa de ejecución local y de uso en OpenCode |
-| **Modelo(s)** | Bonsai 2 27B PTQ1_0 (5,95 GB) · Bonsai 2 9B PTQ1_0 (2,00 GB) · Nemotron-3.5-Bolt-E4B Q4_K_M (6,18 GB) · Nemotron-3-Nano-4B Q4_K_M (2,84 GB) · `qwen2.5-coder:7b` Q4_K_M (4,7 GB) · `qwen3:4b` Q4_K_M (2,5 GB, solo fase 3) · `qwen2.5-coder:14b` Q4_K_M (9 GB, solo prueba de humo) — digests pendientes |
+| **Modelo(s)** | Bonsai 2 27B PTQ1_0 (5,95 GB) · Bonsai 2 9B PTQ1_0 (2,00 GB) · Nemotron-3.5-Bolt-E4B Q4_K_M (6,18 GB) · Nemotron-3-Nano-4B Q4_K_M (2,84 GB) · `qwen2.5-coder:7b` Q4_K_M (4,7 GB) · `qwen2.5:3b` Q4_K_M (1,9 GB, solo prueba de humo) · `qwen3:4b` Q4_K_M (2,5 GB, solo fase 3) · `qwen2.5-coder:14b` Q4_K_M (9 GB, solo prueba de humo) — digests pendientes |
 | **Script/Versión** | Pendiente. Se publicará en `scripts/ia-local/`; `openset-llm` v0.3.8, `llama.cpp` y Ollama 0.12.10 se fijarán por commit o digest |
 | **Entorno** | i7-12700H (AVX2 y AVX-VNNI, sin AVX-512), 30 GiB de RAM, RTX 3050 Laptop de 4 GiB, Ubuntu 26.04.1, glibc 2.43, OpenCode 2.5.1 |
 | **Estado** | Diseño |
@@ -185,6 +185,32 @@ opencode run --model ollama/qwen2.5-coder:7b --auto --format json \
 | `qwen2.5-coder:14b` | OpenCode agotó el tiempo de espera de cabeceras y reintentó; el proceso se cortó a los 600 s sin respuesta. |
 
 OpenCode descubre los modelos de Ollama en `127.0.0.1:11434` y los ofrece en `/models`, pero el 7B no ejecuta tool calls en este montaje. Es el mismo fallo que registró [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md). El 4B y el 14B ni siquiera responden dentro del límite de OpenCode en este equipo. No prueba que todos los modelos locales fallen, pero descarta el cambio directo del modelo por defecto. El diseño sigue en **Diseño**; esta nota solo justifica la fase 3 y deja constancia de que el reemplazo de OpenCode Go no está demostrado.
+
+### 10.1. Ruta local sin herramientas
+
+Si el modelo no sirve para un agente con herramientas, sí puede servir para lo contrario: texto que no debe salir del equipo. La prueba cambia de forma: ningún tool call, ningún archivo, solo el prompt pegado en el mensaje.
+
+```bash
+opencode run --agent local --format json \
+  'Resume en tres líneas este texto: "…"'
+```
+
+| Caso | Resultado |
+|---|---|
+| Resumir un párrafo de cuatro frases con `qwen2.5:3b` | 34,1 s de pared; resumen correcto en tres frases, sin inventar cifras. |
+| Pedirle un archivo que no puede leer | 29,9 s; 749 tokens de entrada y 58 de salida; se negó y pidió el texto, sin simular una herramienta. |
+| Generación suelta por la API de Ollama (`/api/generate`, 120 tokens) | 16 tok/s con `qwen2.5:3b` (3,1B, Q4_K_M), en CPU: `/api/ps` da `size_vram = 0`. |
+
+No es una comparativa: solo se midió el modelo que servía para la tarea. `llama3.2:3b` respondió al mismo prompt hablando de «un agente humano», así que quedó descartado sin cronometrar.
+
+Dos límites para no vender de más:
+
+- **El prefijo domina.** Una petición con 58 tokens de salida tarda unos 30 s de pared, casi todo lectura del contexto: 749 tokens de prompt en CPU. Los 16 tok/s son de decodificación, no del total.
+- **La ruta tiene que ser principal.** Va como agente primario, no como subagente: un subagente recibe el encargo desde la sesión de pago, así que el texto habría pasado por ahí y la frontera de datos no se habría movido. Cambiar con `Tab` o `/models` y pegar el texto es lo que hace que la promesa se cumpla.
+
+El agente `local` es configuración de esta máquina y no se publica aquí, así que el comando de arriba no se puede repetir tal cual desde este repo. Lo que sí se repite sin OpenCode es el sondeo directo: `curl http://127.0.0.1:11434/api/generate` con el mismo modelo y `num_predict`.
+
+No es la fase 3 ni mueve el estado del experimento: sigue en **Diseño**. Lo que añade es que la frontera de datos tiene una salida que no es el modelo por defecto, y que su coste es esperar medio minuto por párrafo.
 
 ## 11. Fuentes
 
