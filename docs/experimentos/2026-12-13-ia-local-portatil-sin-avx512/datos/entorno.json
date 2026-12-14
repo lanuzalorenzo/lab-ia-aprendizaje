@@ -1,0 +1,50 @@
+{
+ "fecha": "2026-12-13T21:33:00+01:00",
+ "equipo": "portátil i7-12700H, 30 GiB de RAM, RTX 3050 Laptop 4 GiB",
+ "cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+ "hilos": 20,
+ "avx512": false,
+ "avx_vnni": true,
+ "ram_total_mib": 31247,
+ "so": "Linux 7.0.0-44-generic x86_64",
+ "distro": "Ubuntu 26.04.1 LTS",
+ "glibc": "2.43",
+ "governor": "performance (14,61 tok/s en powersave contra 14,74 en performance: diferencia dentro del ruido)",
+ "motor": "openset-llm v0.3.8, prebuilt linux-x86_64, tag e817f14",
+ "mtp": "desactivado: el injerto pide numpy+pyyaml en un venv y el equipo no tiene python3-venv",
+ "servidor": "llama-server en 127.0.0.1:8199, -t 20 -c 4096 -ub 256 -np 1 --cache-ram 0 --reasoning off",
+ "endpoint": "/v1/chat/completions con stream; el primer trozo con contenido marca el primer token",
+ "temperatura_zona_c": [
+  53.1,
+  62.0,
+  61.1,
+  63.0
+ ],
+ "pesos": {
+  "ternary-bonsai-2-27b-ptq1_0.gguf": {
+   "bytes": 5946648928,
+   "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
+   "repo": "prism-ml/Ternary-Bonsai-2-27B-gguf"
+  },
+  "ternary-bonsai-2-9b-ptq1_0.gguf": {
+   "bytes": 1997486976,
+   "sha256": "3561df7ac7d26a71ffa991ac2db740b10841c3a350aa2676ccd3ff5d428b4e8b",
+   "repo": "prism-ml/Ternary-Bonsai-2-9B-gguf"
+  },
+  "nemotron-3.5-bolt-e4b-q4_k_m.gguf": {
+   "bytes": 6180446624,
+   "sha256": "813360d24b7a366bd376f6ad479d4064d33c00568a9ca69eee514832f31f6514",
+   "repo": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB"
+  },
+  "nemotron-3-nano-4b-q4_k_m.gguf": {
+   "bytes": 2837072864,
+   "sha256": "be5d9a656a51922f24f1f09a759cebb694e1f5d9728bf0ef9f8c972c5a0b5ef2",
+   "repo": "nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF"
+  },
+  "qwen2.5-coder-7b-instruct-q4_k_m.gguf": {
+   "bytes": 4683074336,
+   "sha256": "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6",
+   "repo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF"
+  }
+ }
+}
