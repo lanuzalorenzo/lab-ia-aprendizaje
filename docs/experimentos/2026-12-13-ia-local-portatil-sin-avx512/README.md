@@ -2,13 +2,13 @@
 
 **Qué voy a probar:** si las dos promesas que circulan —un 27B ternary en 8 GB sin GPU y un Nemotron de «4 GB»— se sostienen en un portátil real sin AVX-512, y si el modelo que cabe sirve para una tarea de desarrollo con OpenCode.
 
-**Qué falta:** las fases 2 y 3. Las fases 0, 1 y 4 están hechas: §11 mide cinco brazos con 24 prompts y tres repeticiones, y §12 la generación sostenida de cinco minutos y medio.
+**Qué falta:** que otra persona reproduzca las medidas y el reparto con GPU del Bolt. Las fases 0–4 están hechas: §11 mide cinco brazos con 24 prompts y tres repeticiones, §12 la calidad en tres sets, §13 el uso en OpenCode y §14 la generación sostenida de cinco minutos y medio.
 
 **Qué no estará medido:** otras máquinas, otras cuantizaciones, cargas concurrentes, calidad general del modelo ni un ranking entre modelos.
 
 El folleto dice cuánto cabe; la cuesta dice si llega. Aquí se mide la cuesta: el mismo portátil, los mismos prompts y el mismo reloj para todos los brazos.
 
-> **Estado:** Parcial (2026-12-13). Medidas las fases 0, 1 y 4 en este equipo, con scripts y datos publicados. Faltan la calidad (fase 2) y el uso en OpenCode con tool calls (fase 3); hasta entonces no hay veredicto sobre calidad ni una comparación cerrada entre brazos.
+> **Estado:** Validado el uso en este equipo (2026-12-14). Las fases 0–4 se ejecutaron y se midieron en este portátil, con scripts y datos publicados. El set de calidad es pequeño y el de código toca techo, la fase 3 salió negativa y falta la reproducción externa; por eso no hay ranking ni veredicto de calidad general.
 
 ---
 
@@ -16,12 +16,12 @@ El folleto dice cuánto cabe; la cuesta dice si llega. Aquí se mide la cuesta: 
 
 | Campo | Valor |
 |---|---|
-| **Fecha** | 2026-12-13 |
+| **Fecha** | 2026-12-13 (fases 2 y 3, 2026-12-14) |
 | **Tipo** | Experimento: comparativa de ejecución local y de uso en OpenCode |
 | **Modelo(s)** | Bonsai 2 27B PTQ1_0 (5,95 GB) · Bonsai 2 9B PTQ1_0 (2,00 GB) · Nemotron-3.5-Bolt-E4B Q4_K_M (6,18 GB) · Nemotron-3-Nano-4B Q4_K_M (2,84 GB) · `qwen2.5-coder:7b` Q4_K_M (4,7 GB) · `qwen2.5:3b` Q4_K_M (1,9 GB, solo prueba de humo) · `qwen3:4b` Q4_K_M (2,5 GB, solo fase 3) · `qwen2.5-coder:14b` Q4_K_M (9 GB, solo prueba de humo) — SHA256 en [`datos/entorno.json`](datos/entorno.json) |
-| **Script/Versión** | `scripts/ia-local/medir.py` y `sostenido.py`; `openset-llm` v0.3.8 (tag `e817f14`), Ollama 0.12.10 |
+| **Script/Versión** | `scripts/ia-local/medir.py`, `sostenido.py`, `calidad.py` y `opencode_fase3.py`; `openset-llm` v0.3.8 (tag `e817f14`), Ollama 0.12.10 |
 | **Entorno** | i7-12700H (AVX2 y AVX-VNNI, sin AVX-512), 30 GiB de RAM, RTX 3050 Laptop de 4 GiB, Ubuntu 26.04.1, glibc 2.43, OpenCode 2.5.1 |
-| **Estado** | Parcial |
+| **Estado** | Validado el uso en este equipo (2026-12-14) |
 
 Los tamaños de los modelos son los del archivo real descargado y verificado contra el SHA256 que publica Hugging Face; los bytes exactos están en [`datos/entorno.json`](datos/entorno.json).
 
@@ -101,17 +101,17 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 
 **Velocidad:** 24 prompts fijos, 12 en español y 12 en inglés, con 128 tokens de salida. Se publican en `datos/prompts/` para que la tanda se pueda repetir.
 
-**Código:** 20 problemas propios con tests unitarios, publicados en `datos/codigo/`. Cada uno lleva enunciado, firma y entre tres y cinco pruebas. Si el tiempo lo permite, se amplía a 40. No se copia un benchmark externo ni se usa un modelo como juez: la prueba pasa o no pasa.
+**Código:** 20 problemas propios con tests unitarios, publicados en `datos/codigo/`. Cada uno lleva enunciado, firma y entre tres y cinco pruebas. Se ejecutaron los 20: con cuatro brazos en 20/20, ampliar el mismo tipo de problemas no habría añadido señal (§12). No se copia un benchmark externo ni se usa un modelo como juez: la prueba pasa o no pasa.
 
-**Matemáticas:** GSM8K-40, un subconjunto fijo de identificadores descargado por script desde el conjunto oficial. Se cita la licencia y el commit del conjunto; no se guarda el corpus completo en el repositorio.
+**Matemáticas:** GSM8K-40, los primeros 40 ítems del test oficial, descargados por script. La procedencia —commit `b0bb162`, licencia MIT y los 40 identificadores— está en `datos/gsm8k-fuente.json`; el corpus completo no se guarda en el repositorio.
 
 **Salida estructurada:** 10 tareas que piden un JSON con un esquema conocido (campos obligatorios, tipos y valores permitidos). Se valida con `jsonschema`; no hay puntuación subjetiva.
 
 **OpenCode:** cinco ejecuciones de una tarea de dos pasos en un directorio temporal: leer un archivo, resumirlo y escribir el resumen en otro archivo. Se cuentan las tool calls válidas, la tarea completada y el tiempo. Sin datos reales y sin tocar repositorios.
 
-**Sostenido:** un prompt genérico y peticiones encadenadas de 256 tokens durante 330 s, con el primero y el último minuto comparados; método y resultados en §12.
+**Sostenido:** un prompt genérico y peticiones encadenadas de 256 tokens durante 330 s, con el primero y el último minuto comparados; método y resultados en §14.
 
-**Límites del set:** 20–40 problemas no dan para un ranking. Detectan diferencias grandes y fallos de formato; no dicen qué modelo es «mejor» en general. Las diferencias de dos o tres ítems se tratan como ruido.
+**Límites del set:** 20–40 problemas no dan para un ranking. Detectan diferencias grandes y fallos de formato; no dicen qué modelo es «mejor» en general. Las diferencias de dos o tres ítems se tratan como ruido. El set de código, además, nació saturado: no ordena calidad (§12).
 
 ## 6. Protocolo
 
@@ -121,7 +121,7 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 
 **Fase 2 — calidad.** Solo los brazos que pasen la fase 1 (5 tok/s o más y sin OOM): 20 problemas de código, GSM8K-40 y 10 tareas de JSON. Si un brazo tarda más de dos horas, se reduce a 20 + 20 y se marca **Parcial**.
 
-**Fase 3 — OpenCode.** Se elige el brazo con tool calls más probable, `qwen2.5-coder:7b`, y se prueba también `qwen3:4b`, ya descargado, como candidato de tool calls. `qwen3:4b` no entra en la comparativa de memoria de los brazos A–E. Cinco ejecuciones por modelo con la tarea de dos pasos. Se registra la salida completa y si la herramienta se llamó de verdad o solo se escribió como texto.
+**Fase 3 — OpenCode.** Se elige el brazo con tool calls más probable, `qwen2.5-coder:7b`, y se prueba también `qwen3:4b`, ya descargado, como candidato de tool calls. `qwen3:4b` no entra en la comparativa de memoria de los brazos A–E. Cinco ejecuciones por modelo con la tarea de dos pasos. Se registran los eventos, el texto del modelo (hasta 600 caracteres) y si se creó el archivo de salida, además de si la herramienta se llamó de verdad o solo se escribió como texto.
 
 **Fase 4 — sostenido.** Cinco minutos de generación con los dos brazos que mejor hayan quedado. Se compara el primer minuto con el último y se anota la temperatura.
 
@@ -142,10 +142,10 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 |---|---|
 | ¿El 27B arranca sin AVX-512 y cabe en 8 GB, no solo en 30? | **Medido:** arranca y su pico es 6 418 MiB (6,27 GiB) con 4 096 de contexto |
 | ¿Qué velocidad da frente a los umbrales de uso? | **Medido:** 7,4 tok/s de mediana; pasa el umbral de 5 y no llega al de 10 |
-| ¿La calidad del 27B se acerca a un 7B en código? | Se medirá en la fase 2, con un set pequeño |
+| ¿La calidad del 27B se acerca a un 7B en código? | **Medido:** 27B 20/20 en código, 32/40 en GSM8K y 10/10 en JSON; el set de código no separa brazos (§12) |
 | ¿El Bolt «4 GB» cabe en 4 GiB de VRAM? | **Parcial:** en CPU ocupa 7 989 MiB; el reparto con GPU no se probó |
-| ¿OpenCode usa el modelo local con tool calls? | **Parcial:** la prueba de humo de §10 fue negativa con el 7B; falta la tanda de cinco ejecuciones |
-| ¿Pierde ritmo en cinco minutos de carga? | **Medido:** no; 1,0 % en el Nano y −0,2 % en el Bolt (§12) |
+| ¿OpenCode usa el modelo local con tool calls? | **Medido:** no; el 7B escribe la llamada como texto y el 4B agota 300 s (§13) |
+| ¿Pierde ritmo en cinco minutos de carga? | **Medido:** no; 1,0 % en el Nano y −0,2 % en el Bolt (§14) |
 | ¿Otras máquinas, CPUs o GPUs? | No |
 | ¿Otras cuantizaciones del mismo modelo? | No |
 | ¿Varios usuarios a la vez? | No |
@@ -157,18 +157,18 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 La carpeta del experimento guarda:
 
 - `README.md` — el diseño y su resultado, con sus límites.
-- `datos/` — JSONL de medidas y de sostenido, CSV de resumen y por brazo, `entorno.json` y los 24 prompts.
-- `scripts/ia-local/` — el medidor: arranca el servidor, manda los prompts y guarda prefill, decodificación y pico de memoria.
+- `datos/` — JSONL de medidas, sostenido, calidad y OpenCode; CSV de resumen y por brazo; `entorno.json`; la procedencia de GSM8K; los 24 prompts; y los sets de código y JSON.
+- `scripts/ia-local/` — los cuatro medidores: velocidad y memoria, generación sostenida, calidad y OpenCode.
 
-La fila del índice de [`docs/README.md`](../../README.md) ya está puesta con el estado **Parcial** y las cifras medidas, y la cabecera de [`dimensionado-hardware-ia-local.md`](../../referencia/dimensionado-hardware-ia-local.md) ya enlaza a §11 y §12 con el pico de 6,27 GiB del 27B, los 7,4 tok/s y la ventana sostenida.
+La fila del índice de [`docs/README.md`](../../README.md) ya recoge las fases 0–4 y las cifras medidas, y la cabecera de [`dimensionado-hardware-ia-local.md`](../../referencia/dimensionado-hardware-ia-local.md) ya enlaza a §11–§14 con el pico de 6,27 GiB del 27B, los 7,4 tok/s y la ventana sostenida.
 
-Estados: **Parcial** ahora, con las fases 0, 1 y 4 medidas; **Validado el uso en este equipo** si se completan las fases 2 y 3; **Validado** solo si otra persona reproduce o el procedimiento queda completamente scriptado y con artefactos.
+Estados: **Validado el uso en este equipo** ahora, con las fases 0–4 ejecutadas y observadas en este portátil; **Validado** solo si otra persona reproduce o el procedimiento queda completamente scriptado y con artefactos.
 
 El PR sigue el flujo de `main`: rama, tres checks y revisión.
 
 ## 9. Siguiente paso
 
-Fases 0, 1 y 4 hechas (§11 y §12). Lo que queda: la fase 2 de calidad con los brazos que pasen el umbral y la fase 3 con OpenCode —la prueba de humo de §10 ya adelanta el resultado—. El modelo por defecto de OpenCode no se cambia: lo que hay medido no sostiene ese cambio.
+Las fases 0–4 están hechas (§11–§14). Lo que queda: que otra persona reproduzca las medidas, el reparto con GPU del Bolt y un set de código más difícil que el actual, que se saturó. El modelo por defecto de OpenCode no se cambia: la fase 3 confirma que ningún modelo local probado completa la tarea con tool calls.
 
 ## 10. Nota de viabilidad de OpenCode (2026-12-13)
 
@@ -186,7 +186,7 @@ opencode run --model ollama/qwen2.5-coder:7b --auto --format json \
 | `qwen3:4b` | Sin salida en 240 s. |
 | `qwen2.5-coder:14b` | OpenCode agotó el tiempo de espera de cabeceras y reintentó; el proceso se cortó a los 600 s sin respuesta. |
 
-OpenCode descubre los modelos de Ollama en `127.0.0.1:11434` y los ofrece en `/models`, pero el 7B no ejecuta tool calls en este montaje. Es el mismo fallo que registró [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md). El 4B y el 14B ni siquiera responden dentro del límite de OpenCode en este equipo. No prueba que todos los modelos locales fallen, pero descarta el cambio directo del modelo por defecto. Esta nota solo justifica la fase 3 y deja constancia de que el reemplazo de OpenCode Go no está demostrado; el estado **Parcial** del experimento viene de las fases 0, 1 y 4 (§11 y §12), no de aquí.
+OpenCode descubre los modelos de Ollama en `127.0.0.1:11434` y los ofrece en `/models`, pero el 7B no ejecuta tool calls en este montaje. Es el mismo fallo que registró [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md). El 4B y el 14B ni siquiera responden dentro del límite de OpenCode en este equipo. No prueba que todos los modelos locales fallen, pero descarta el cambio directo del modelo por defecto. Esta nota solo justifica la fase 3 y deja constancia de que el reemplazo de OpenCode Go no está demostrado; el estado **Parcial** que el experimento tenía el 2026-12-13 venía de las fases 0, 1 y 4 (§11 y §14), no de aquí.
 
 ### 10.1. Ruta local sin herramientas
 
@@ -240,9 +240,55 @@ Datos crudos en [`datos/medidas.jsonl`](datos/medidas.jsonl) (360 filas) y resum
 6. **La dispersión pesa.** El 9B dio 11,1 tok/s en la primera repetición y 16,4 en la tercera, con la misma carga. Esa diferencia (5,3 tok/s) es mayor que la que separa al Bolt del 7B (1,1). Con 24 prompts y tres repeticiones se pueden descartar brazos, no ordenarlos.
 7. **El MTP va desactivado.** El injerto de la cabeza de predicción múltiple pide `numpy` y `pyyaml` en un venv y este equipo no tiene `python3-venv`. La documentación del motor estima 1,4–1,9× de velocidad con ella; sin medirla aquí, las cifras de esta tabla son un suelo, no el techo del motor.
 
-**Lo que estas cifras no dicen:** nada sobre calidad, nada sobre tool calls y nada sobre otras máquinas. Eso son las fases 2 y 3, y una reproducción externa.
+**Lo que estas cifras no dicen:** nada sobre calidad, nada sobre tool calls y nada sobre otras máquinas. Eso son las fases 2 y 3 (§12 y §13) y una reproducción externa.
 
-## 12. Generación sostenida (fase 4, 2026-12-13)
+## 12. Calidad: código, matemáticas y JSON (fase 2, 2026-12-14)
+
+**Método.** Los cinco brazos de §11, con el mismo servidor de la fase 1 (contexto 4 096, decodificación greedy) y una ejecución por ítem: 20 problemas propios de código con tests unitarios, los primeros 40 ítems del test de GSM8K y 10 tareas de salida JSON con esquema. Son 70 ítems por brazo y 350 en total. En código se ejecutan los tests y se cuenta pass@1 (todos los asserts); en GSM8K se compara el número final por coincidencia exacta; en JSON se valida con `jsonschema`. No hay modelo como juez ni puntuación subjetiva. Los sets están en [`datos/codigo/problemas.jsonl`](datos/codigo/problemas.jsonl) y [`datos/json/tareas.jsonl`](datos/json/tareas.jsonl); la procedencia de GSM8K —commit `b0bb162`, licencia MIT y los primeros 40 identificadores— está en [`datos/gsm8k-fuente.json`](datos/gsm8k-fuente.json), y el corpus completo no se publica.
+
+| Brazo | Código (20) | GSM8K (40) | JSON (10) |
+|---|---|---|---|
+| A · Bonsai 2 27B | 20 | 32 | 10 |
+| B · Bonsai 2 9B | 19 | 32 | 9 |
+| C · Nemotron Bolt E4B | 20 | 35 | 10 |
+| D · Nemotron Nano 4B | 20 | 36 | 10 |
+| E · qwen2.5-coder 7B | 20 | 30 | 10 |
+
+Datos crudos en [`datos/calidad.jsonl`](datos/calidad.jsonl) (350 filas, con la respuesta de cada ítem) y resumen en [`datos/calidad-resumen.csv`](datos/calidad-resumen.csv). En ambos, los brazos aparecen por su nombre corto: `27b`, `9b`, `bolt`, `nano` y `qwen7b`.
+
+**Una corrección anotada (2026-12-14).** La primera pasada puntuó al Bolt 0/20 en código: devolvía solo el cuerpo de la función, sin la línea `def`, y el extractor exigía encontrarla. Se corrigió el extractor para anteponer la firma pedida cuando no hay ninguna definición y se recalificó desde las respuestas guardadas, sin volver a ejecutar el modelo; las 20 respuestas del Bolt tienen menos de 800 caracteres, así que el recorte del registro no explica el resultado. La recalificación se hizo con un script de una sola pasada sobre el JSONL bruto de esa tanda, que no se publica porque refleja el fallo del extractor, no el del modelo. La cifra publicada es la recalificada.
+
+**Lo que sale de aquí:**
+
+1. **El set de código toca techo y no ordena nada.** Cuatro de los cinco brazos pasan 20/20; el 9B falla uno (`contar_palabras`, que devuelve un `dict.fromkeys(..., 1)` en vez de contar). Con ese reparto, el set no distingue calidad: solo detecta fallos de formato y de extracción. Un 20/20 aquí significa «pasa estos veinte tests», no «escribe buen código».
+2. **GSM8K separa poco y no da un orden.** El rango va de 30 a 36 aciertos de 40. El 27B (32) empata con el 9B (32) y queda por debajo del Nano (36) y del Bolt (35); diferencias de dos o tres ítems son ruido con este tamaño. Los fallos son números finales equivocados —el modelo plantea y suma mal, o elige otra magnitud—, no fallos de extracción de la respuesta.
+3. **El JSON sale bien en casi todos.** Nueve de los diez ítems los pasan los cinco brazos; el único fallo es el 9B en `j10`, que devuelve un array donde el esquema pide un objeto con `items`. El formato no es el cuello de botella de estos modelos.
+4. **El 27B no se destaca por calidad.** En este set empata con el 7B en código y JSON y le saca dos ítems en GSM8K, dentro del ruido. Lo que sí se separa es la velocidad: 7,4 frente a 12,3 tok/s (§11). La hipótesis H-3 queda a medias: el 27B no iguala al 7B en ritmo, y en calidad no se puede afirmar que lo supere con 70 ítems.
+5. **El Nano es el mejor en GSM8K por un ítem.** 36 frente a 35 del Bolt y 32 del 27B y el 9B. Un ítem no sostiene una conclusión, y el Nano tampoco se separa en código ni en JSON.
+
+**Lo que esta fase no dice:** nada sobre calidad general, nada sobre otras cuantizaciones y nada que permita un ranking. El set de código nace saturado: antes de repetir la comparación hay que sustituirlo por problemas que al menos un brazo falle. El de GSM8K, con 40 ítems, solo detecta diferencias grandes.
+
+## 13. OpenCode con modelos locales (fase 3, 2026-12-14)
+
+**Método.** La tarea de dos pasos de §5 en un directorio temporal: `entrada.txt` con un párrafo, la orden de leerlo, resumirlo en dos frases y escribir el resumen en `salida.txt` usando las herramientas, y `opencode run --model … --auto --format json` como cliente. Cinco repeticiones por modelo, límite de 300 s y parada tras tres fallos seguidos. Dos modelos: `qwen2.5-coder:7b`, el que usa el laboratorio, y `qwen3:4b`, ya descargado y candidato por tamaño. Sin datos reales y sin tocar repositorios.
+
+| Modelo | Repeticiones | Resultado | Tiempo | Tool calls | `salida.txt` |
+|---|---|---|---|---|---|
+| `qwen2.5-coder:7b` | 3 (parada por protocolo) | Escribió la llamada como texto | 207,1 / 188,5 / 218,6 s | 0 | no |
+| `qwen3:4b` | 3 (parada por protocolo) | Sin respuesta | 300,0 / 300,1 / 300,1 s | — | no |
+
+Datos en [`datos/opencode-fase3.jsonl`](datos/opencode-fase3.jsonl) (6 filas), con los tipos de evento, el texto del modelo y, cuando la ejecución termina, el estado del archivo de salida. Las filas del 4B, que agotaron el tiempo, no tienen eventos, tool calls ni estado de salida.
+
+**Lo que sale de aquí:**
+
+1. **El 7B no ejecuta la herramienta: la escribe.** En las tres ejecuciones el evento es un `text` que contiene `{"name": …}` y no hay ninguna tool call; tampoco crea `salida.txt`. Es el mismo fallo de la prueba de humo de §10, ahora con tres repeticiones y la salida registrada: no fue un caso aislado.
+2. **El 4B no responde dentro del límite.** Tres ejecuciones agotaron los 300 s sin texto ni tool calls. No se midió la causa —puede ser el modo de razonamiento, la plantilla o el tiempo de carga— y no se afirma ninguna.
+3. **La pregunta 5 se responde que no.** El criterio de §4 pedía completar la tarea en 3 de 5 ejecuciones; el resultado es 0 de 3 en cada modelo, con parada por protocolo tras tres fallos. Ningún modelo local probado sirve para el agente con herramientas de OpenCode.
+4. **La ruta local que funciona sigue siendo la de §10.1.** Sin herramientas, el modelo solo recibe el prompt y devuelve texto; eso es lo que se puede usar hoy sin que el contenido salga del equipo, a costa de medio minuto por párrafo. El modelo por defecto de OpenCode no se cambia: lo medido no lo sostiene.
+
+**Lo que esta fase no dice:** si otro runtime, otra plantilla de herramientas o un modelo local mayor resolverían el fallo. No se aisló la causa del 7B —el texto es una llamada bien formada, pero OpenCode no la ejecuta— ni se probaron más modelos. Tampoco dice nada sobre la calidad del resumen, porque no llegó a haber resumen.
+
+## 14. Generación sostenida (fase 4, 2026-12-13)
 
 **Método.** Los dos brazos más rápidos de §11, Nano y Bolt, generan sin parar durante una ventana de 330 s (≈5,7 min observados): peticiones encadenadas de 256 tokens con el mismo prompt, una tras otra. El servidor puede reutilizar el prefijo entre peticiones, así que la comparación es de **decodificación** (la que da `timings.predicted_per_second`), no del tiempo al primer token. Se compara la mediana del primer minuto con la del último; cada corte tiene 3 o 4 peticiones y se delimita por el fin de cada una (`t_s`). El Bolt paró por EOS a 252 tokens en 17 de 18 peticiones; la decodificación se mide sobre esas 252. El objetivo era la hipótesis H-5: si el portátil pierde velocidad por temperatura.
 
@@ -261,12 +307,13 @@ Datos en [`datos/sostenido.jsonl`](datos/sostenido.jsonl) (38 peticiones) y en l
 
 **Lo que esta fase no dice:** nada sobre sesiones más largas, sobre la GPU ni sobre la calidad del texto. Solo descarta que cinco minutos y medio de CPU a plena carga basten para degradar el ritmo.
 
-## 13. Fuentes
+## 15. Fuentes
 
 - [`openset-llm`](https://github.com/opensetlabs/openset-llm) — motor y método de medida.
 - [Bonsai 2 27B GGUF](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf) — pesos ternary y tamaños.
 - [Nemotron 3.5 Bolt E4B 4GB](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB) — ficha y GGUF Q4_K_M.
 - [Nemotron 3 Nano 4B GGUF](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-GGUF) — modelo pequeño.
+- [GSM8K](https://github.com/openai/grade-school-math) — conjunto y licencia MIT; commit `b0bb162`, primeros 40 ítems del test.
 - [OpenCode: Ollama](https://opencode.ai/docs/providers#ollama) — descubrimiento local y límites.
 - [Dimensionado de hardware para IA local](../../referencia/dimensionado-hardware-ia-local.md) — umbrales y límites de la estimación.
 - [Autonomía desatendida](../2026-11-23-autonomia-desatendida/README.md) — antecedente de modelos locales en OpenCode.
