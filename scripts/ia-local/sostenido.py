@@ -40,6 +40,18 @@ def main() -> int:
     p.add_argument("--ctx", type=int, default=4096)
     args = p.parse_args()
 
+    # Re-ejecutar un brazo no debe duplicar filas: se quitan las suyas y se
+    # conservan las de los demás. Cada petición se escribe al momento, así que un
+    # fallo no pierde lo ya medido.
+    salida_jsonl = pathlib.Path("sostenido.jsonl")
+    previas: list[dict] = []
+    if salida_jsonl.exists():
+        previas = [json.loads(l) for l in salida_jsonl.read_text(encoding="utf-8").splitlines() if l.strip()]
+    previas = [f for f in previas if f.get("brazo") != args.brazo]
+    salida_jsonl.write_text(
+        "".join(json.dumps(f, ensure_ascii=False) + "\n" for f in previas), encoding="utf-8")
+    jsonl = open(salida_jsonl, "a", encoding="utf-8")
+
     log = open(f"sostenido-{args.brazo}.log", "w")
     servidor = subprocess.Popen(
         [args.servidor, "-m", args.modelo, "-t", str(args.hilos), "-c", str(args.ctx),
@@ -47,7 +59,7 @@ def main() -> int:
          "--host", "127.0.0.1", "--port", str(PUERTO), "--no-webui"],
         stdout=log, stderr=subprocess.STDOUT,
     )
-    filas = []
+    filas: list[dict] = []
     try:
         if not esperar_salud():
             print("sin salud", file=sys.stderr)
@@ -55,39 +67,39 @@ def main() -> int:
         t0 = time.monotonic()
         while time.monotonic() - t0 < args.ventana:
             d = peticion_chat(PROMPT, args.tokens)
-            filas.append({
+            fila = {
                 "brazo": args.brazo,
                 "t_s": round(time.monotonic() - t0, 2),
                 "tokens_salida": d["tokens_salida"],
                 "decode_tok_s": d["decode_tok_s"],
                 "ttft_s": d["ttft_s"],
                 "vm_hwm_mib": vm_hwm_mib(servidor.pid),
-            })
-            print(f"{filas[-1]['t_s']:6.1f}s {filas[-1]['decode_tok_s']:5.2f} tok/s "
-                  f"pico {filas[-1]['vm_hwm_mib']} MiB", file=sys.stderr)
+            }
+            filas.append(fila)
+            jsonl.write(json.dumps(fila, ensure_ascii=False) + "\n")
+            jsonl.flush()
+            print(f"{fila['t_s']:6.1f}s {fila['decode_tok_s']:5.2f} tok/s "
+                  f"pico {fila['vm_hwm_mib']} MiB", file=sys.stderr)
     finally:
+        jsonl.close()
         servidor.terminate()
         try:
             servidor.wait(timeout=30)
         except subprocess.TimeoutExpired:
             servidor.kill()
         log.close()
-
-    with open("sostenido.jsonl", "a", encoding="utf-8") as f:
-        for fila in filas:
-            f.write(json.dumps(fila, ensure_ascii=False) + "\n")
-
-    primero = [f["decode_tok_s"] for f in filas if f["t_s"] <= 60]
-    ultimo = [f["decode_tok_s"] for f in filas if f["t_s"] > filas[-1]["t_s"] - 60]
-    if primero and ultimo:
-        m1, m2 = st.median(primero), st.median(ultimo)
-        with open(f"sostenido-{args.brazo}.csv", "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["brazo", "peticiones", "min", "mediana_primer_minuto", "mediana_ultimo_minuto",
-                        "perdida_pct", "pico_rss_MiB"])
-            w.writerow([args.brazo, len(filas), round(filas[-1]["t_s"] / 60, 1), round(m1, 2), round(m2, 2),
-                        round(100 * (m1 - m2) / m1, 1), max(f["vm_hwm_mib"] for f in filas)])
-        print(f"{args.brazo}: {m1:.2f} → {m2:.2f} tok/s ({100 * (m1 - m2) / m1:.1f} % de pérdida)")
+        if filas:
+            primero = [f["decode_tok_s"] for f in filas if f["t_s"] <= 60]
+            ultimo = [f["decode_tok_s"] for f in filas if f["t_s"] > filas[-1]["t_s"] - 60]
+            if primero and ultimo:
+                m1, m2 = st.median(primero), st.median(ultimo)
+                with open(f"sostenido-{args.brazo}.csv", "w", newline="", encoding="utf-8") as f:
+                    w = csv.writer(f)
+                    w.writerow(["brazo", "peticiones", "min", "mediana_primer_minuto", "mediana_ultimo_minuto",
+                                "perdida_pct", "pico_rss_MiB"])
+                    w.writerow([args.brazo, len(filas), round(filas[-1]["t_s"] / 60, 1), round(m1, 2), round(m2, 2),
+                                round(100 * (m1 - m2) / m1, 1), max(f["vm_hwm_mib"] for f in filas)])
+                print(f"{args.brazo}: {m1:.2f} → {m2:.2f} tok/s ({100 * (m1 - m2) / m1:.1f} % de pérdida)")
     return 0
 
 

@@ -54,7 +54,7 @@ Cada carpeta conserva sus artefactos originales y declara lo que falta. Si se co
 | [`2026-11-22-simulacro-continuidad-ia-local/`](experimentos/2026-11-22-simulacro-continuidad-ia-local/) | Servidor y cliente sin red: respuesta, cliente de trabajo y restauración de los pesos; el servidor del montaje sigue sin inventariar |
 | [`2026-11-23-autonomia-desatendida/`](experimentos/2026-11-23-autonomia-desatendida/) | El andén para medir §7: puerta que rechaza `main`, veredicto y tokens por ejecución. Catorce ejecuciones y ningún veredicto: 0 de 12 en la tanda; Parcial |
 | [`2026-11-coordinacion-sesiones/`](experimentos/2026-11-coordinacion-sesiones/) | Reclamo por directorio, latido y tope: un control y seis casos con sesiones simuladas; la primitiva se mide aparte |
-| [`2026-12-13-ia-local-portatil-sin-avx512/`](experimentos/2026-12-13-ia-local-portatil-sin-avx512/) | Qué cabe y qué sirve en un portátil sin AVX-512: el 27B ternary ocupa 6,27 GiB y da 7,4 tok/s; el 9B, 2,4 GiB y 11,2 tok/s; el «4 GB» de NVIDIA llega a 7,8 GiB en CPU. Fases 0 y 1 medidas; calidad, OpenCode y sostenido, no |
+| [`2026-12-13-ia-local-portatil-sin-avx512/`](experimentos/2026-12-13-ia-local-portatil-sin-avx512/) | Qué cabe y qué sirve en un portátil sin AVX-512: el 27B ternary ocupa 6,27 GiB y da 7,4 tok/s; el 9B, 2,4 GiB y 11,2 tok/s; el «4 GB» de NVIDIA llega a 7,8 GiB en CPU; el ritmo no cae en cinco minutos de generación sostenida. Fases 0, 1 y 4 medidas; calidad y OpenCode, no |
 | [`plantilla-experimento.md`](experimentos/plantilla-experimento.md) | Plantilla para registrar un experimento nuevo |
 
 ## Arquitectura (`arquitectura/`)
