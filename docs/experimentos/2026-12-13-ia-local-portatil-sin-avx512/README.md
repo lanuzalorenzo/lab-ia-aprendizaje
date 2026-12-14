@@ -150,6 +150,7 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 | ¿Otras cuantizaciones del mismo modelo? | No |
 | ¿Varios usuarios a la vez? | No |
 | ¿Un ranking general de modelos? | No: cada brazo responde a una pregunta distinta |
+| ¿El coste en euros o el ahorro frente a la API? | **No medido:** aquí se mide ritmo, memoria, calidad y tool calls. La comparación económica está en [dimensionado](../../referencia/dimensionado-hardware-ia-local.md) y es una estimación (Parcial); lo que descarta cambiar el modelo de OpenCode es la fase 3, no el coste |
 | ¿Una auditoría de seguridad del instalador? | No: solo revisión y ejecución sin `root` |
 
 ## 8. Artefactos y publicación
