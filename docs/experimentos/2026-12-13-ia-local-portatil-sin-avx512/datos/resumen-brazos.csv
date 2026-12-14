@@ -1,0 +1,6 @@
+brazo,n,decode_mediana,decode_min,decode_max,prefill_mediana,ttft_mediana_s,salida_mediana,pico_rss_MiB,pasa_5tok_s,cabe_8GB
+A · Bonsai 2 27B PTQ1_0,72,7.42,6.64,7.54,17.89,3.227,128,6418,sí,sí
+C · Nemotron Bolt E4B Q4_K_M,72,13.46,13.32,13.7,53.59,0.956,106,7989,sí,no
+D · Nemotron Nano 4B Q4_K_M,72,16.23,15.6,16.43,42.36,1.43,75,3537,sí,sí
+E · qwen2.5-coder 7B Q4_K_M,72,12.34,8.19,12.67,39.66,1.413,128,7740,sí,no
+B · Bonsai 2 9B PTQ1_0,72,11.23,9.68,20.28,35.92,1.617,128,2474,sí,sí

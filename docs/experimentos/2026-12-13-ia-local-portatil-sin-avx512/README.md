@@ -2,13 +2,13 @@
 
 **Qué voy a probar:** si las dos promesas que circulan —un 27B ternary en 8 GB sin GPU y un Nemotron de «4 GB»— se sostienen en un portátil real sin AVX-512, y si el modelo que cabe sirve para una tarea de desarrollo con OpenCode.
 
-**Qué falta:** ejecutar el banco. Esta página es el diseño; la única cifra es la prueba de humo de OpenCode de §10, que no es el protocolo.
+**Qué falta:** las fases 2–4. La fase 0 y la fase 1 están hechas y sus cifras están en §11: cinco brazos, 24 prompts, tres repeticiones y el pico de memoria de cada uno.
 
 **Qué no estará medido:** otras máquinas, otras cuantizaciones, cargas concurrentes, calidad general del modelo ni un ranking entre modelos.
 
 El folleto dice cuánto cabe; la cuesta dice si llega. Aquí se mide la cuesta: el mismo portátil, los mismos prompts y el mismo reloj para todos los brazos.
 
-> **Estado:** Diseño (2026-12-13). Lo validaría ejecutar el protocolo en este equipo y publicar datos y scripts; la afirmación general seguirá siendo Parcial hasta que otra persona lo reproduzca.
+> **Estado:** Parcial (2026-12-13). Medidas la fase 0 y la fase 1 en este equipo, con scripts y datos publicados. Faltan la calidad (fase 2), el uso en OpenCode con tool calls (fase 3) y la generación sostenida (fase 4); hasta entonces no hay veredicto sobre calidad ni una comparación cerrada entre brazos.
 
 ---
 
@@ -16,14 +16,14 @@ El folleto dice cuánto cabe; la cuesta dice si llega. Aquí se mide la cuesta: 
 
 | Campo | Valor |
 |---|---|
-| **Fecha** | 2026-12-13 (diseño) |
-| **Tipo** | Diseño de comparativa de ejecución local y de uso en OpenCode |
-| **Modelo(s)** | Bonsai 2 27B PTQ1_0 (5,95 GB) · Bonsai 2 9B PTQ1_0 (2,00 GB) · Nemotron-3.5-Bolt-E4B Q4_K_M (6,18 GB) · Nemotron-3-Nano-4B Q4_K_M (2,84 GB) · `qwen2.5-coder:7b` Q4_K_M (4,7 GB) · `qwen2.5:3b` Q4_K_M (1,9 GB, solo prueba de humo) · `qwen3:4b` Q4_K_M (2,5 GB, solo fase 3) · `qwen2.5-coder:14b` Q4_K_M (9 GB, solo prueba de humo) — digests pendientes |
-| **Script/Versión** | Pendiente. Se publicará en `scripts/ia-local/`; `openset-llm` v0.3.8, `llama.cpp` y Ollama 0.12.10 se fijarán por commit o digest |
+| **Fecha** | 2026-12-13 |
+| **Tipo** | Experimento: comparativa de ejecución local y de uso en OpenCode |
+| **Modelo(s)** | Bonsai 2 27B PTQ1_0 (5,95 GB) · Bonsai 2 9B PTQ1_0 (2,00 GB) · Nemotron-3.5-Bolt-E4B Q4_K_M (6,18 GB) · Nemotron-3-Nano-4B Q4_K_M (2,84 GB) · `qwen2.5-coder:7b` Q4_K_M (4,7 GB) · `qwen2.5:3b` Q4_K_M (1,9 GB, solo prueba de humo) · `qwen3:4b` Q4_K_M (2,5 GB, solo fase 3) · `qwen2.5-coder:14b` Q4_K_M (9 GB, solo prueba de humo) — SHA256 en [`datos/entorno.json`](datos/entorno.json) |
+| **Script/Versión** | `scripts/ia-local/medir.py` y `sostenido.py`; `openset-llm` v0.3.8 (tag `e817f14`), Ollama 0.12.10 |
 | **Entorno** | i7-12700H (AVX2 y AVX-VNNI, sin AVX-512), 30 GiB de RAM, RTX 3050 Laptop de 4 GiB, Ubuntu 26.04.1, glibc 2.43, OpenCode 2.5.1 |
-| **Estado** | Diseño |
+| **Estado** | Parcial |
 
-Los tamaños de los modelos son datos de partida de las fichas oficiales, no mediciones de este banco. El tamaño real de cada archivo se anotará al descargarlo.
+Los tamaños de los modelos son los del archivo real descargado y verificado contra el SHA256 que publica Hugging Face; los bytes exactos están en [`datos/entorno.json`](datos/entorno.json).
 
 ## 2. Pregunta e hipótesis
 
@@ -138,11 +138,11 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 
 | Pregunta | Estado |
 |---|---|
-| ¿El 27B arranca sin AVX-512 y cabe en 8 GB, no solo en 30? | Se medirá en la fase 1 con el pico de RSS |
-| ¿Qué velocidad da frente a los umbrales de uso? | Se medirá en la fase 1 |
+| ¿El 27B arranca sin AVX-512 y cabe en 8 GB, no solo en 30? | **Medido:** arranca y su pico es 6 418 MiB (6,27 GiB) con 4 096 de contexto |
+| ¿Qué velocidad da frente a los umbrales de uso? | **Medido:** 7,4 tok/s de mediana; pasa el umbral de 5 y no llega al de 10 |
 | ¿La calidad del 27B se acerca a un 7B en código? | Se medirá en la fase 2, con un set pequeño |
-| ¿El Bolt «4 GB» cabe en 4 GiB de VRAM? | Se medirá en la fase 1 |
-| ¿OpenCode usa el modelo local con tool calls? | Se medirá en la fase 3, con cinco ejecuciones |
+| ¿El Bolt «4 GB» cabe en 4 GiB de VRAM? | **Parcial:** en CPU ocupa 7 989 MiB; el reparto con GPU no se probó |
+| ¿OpenCode usa el modelo local con tool calls? | **Parcial:** la prueba de humo de §10 fue negativa con el 7B; falta la tanda de cinco ejecuciones |
 | ¿Otras máquinas, CPUs o GPUs? | No |
 | ¿Otras cuantizaciones del mismo modelo? | No |
 | ¿Varios usuarios a la vez? | No |
@@ -151,22 +151,21 @@ Los umbrales salen de la página de dimensionado y se usan para decidir, no para
 
 ## 8. Artefactos y publicación
 
-La carpeta del experimento guardará:
+La carpeta del experimento guarda:
 
-- `README.md` — este diseño y, después, el resultado con sus límites.
-- `datos/` — JSONL, CSV, `entorno.json`, prompts y problemas de código.
-- `scripts/` — descarga, ejecución, medición y resumen.
-- `resultados/` — tablas y gráficas, si aportan; nunca en lugar de los datos crudos.
+- `README.md` — el diseño y su resultado, con sus límites.
+- `datos/` — JSONL de medidas, CSV de resumen, `entorno.json` y los 24 prompts.
+- `scripts/ia-local/` — el medidor: arranca el servidor, manda los prompts y guarda prefill, decodificación y pico de memoria.
 
-La fila del índice de [`docs/README.md`](../../README.md) ya está puesta con el estado de diseño; cuando haya resultados se actualizará con lo medido. También se añadirá una nota de una línea en [`dimensionado-hardware-ia-local.md`](../../referencia/dimensionado-hardware-ia-local.md). El README del laboratorio solo cambia si el hallazgo merece estar en la tabla de «Lo que he medido»; un diseño no entra ahí.
+La fila del índice de [`docs/README.md`](../../README.md) ya está puesta con el estado **Parcial** y las cifras medidas, y la cabecera de [`dimensionado-hardware-ia-local.md`](../../referencia/dimensionado-hardware-ia-local.md) ya enlaza a §11 con el pico de 6,27 GiB del 27B y los 7,4 tok/s.
 
-Estados previstos: **Diseño** ahora; **Parcial** tras la fase 1 o si el set se reduce; **Validado el uso en este equipo** si se completa el protocolo; **Validado** solo si otra persona reproduce o el procedimiento queda completamente scriptado y con artefactos.
+Estados: **Parcial** ahora, con las fases 0 y 1 medidas; **Validado el uso en este equipo** si se completan las fases 2–4; **Validado** solo si otra persona reproduce o el procedimiento queda completamente scriptado y con artefactos.
 
-El PR seguirá el flujo de `main`: rama, tres checks y revisión.
+El PR sigue el flujo de `main`: rama, tres checks y revisión.
 
 ## 9. Siguiente paso
 
-Revisar esta ficha y aprobar el alcance. Si se aprueba, ejecutar la fase 0 —descarga, hashes y prueba de humo— sin cambiar todavía el modelo por defecto de OpenCode. El cambio de modelo solo se plantea si la fase 3 demuestra que la tarea de dos pasos se completa.
+Fase 1 hecha (§11). Lo que queda, por orden: la fase 2 de calidad con los brazos que pasen el umbral, la fase 3 con OpenCode —la prueba de humo de §10 ya adelanta el resultado— y la fase 4 de generación sostenida. El modelo por defecto de OpenCode no se cambia: lo que hay medido no sostiene ese cambio.
 
 ## 10. Nota de viabilidad de OpenCode (2026-12-13)
 
@@ -184,7 +183,7 @@ opencode run --model ollama/qwen2.5-coder:7b --auto --format json \
 | `qwen3:4b` | Sin salida en 240 s. |
 | `qwen2.5-coder:14b` | OpenCode agotó el tiempo de espera de cabeceras y reintentó; el proceso se cortó a los 600 s sin respuesta. |
 
-OpenCode descubre los modelos de Ollama en `127.0.0.1:11434` y los ofrece en `/models`, pero el 7B no ejecuta tool calls en este montaje. Es el mismo fallo que registró [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md). El 4B y el 14B ni siquiera responden dentro del límite de OpenCode en este equipo. No prueba que todos los modelos locales fallen, pero descarta el cambio directo del modelo por defecto. El diseño sigue en **Diseño**; esta nota solo justifica la fase 3 y deja constancia de que el reemplazo de OpenCode Go no está demostrado.
+OpenCode descubre los modelos de Ollama en `127.0.0.1:11434` y los ofrece en `/models`, pero el 7B no ejecuta tool calls en este montaje. Es el mismo fallo que registró [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md). El 4B y el 14B ni siquiera responden dentro del límite de OpenCode en este equipo. No prueba que todos los modelos locales fallen, pero descarta el cambio directo del modelo por defecto. Esta nota solo justifica la fase 3 y deja constancia de que el reemplazo de OpenCode Go no está demostrado; el estado **Parcial** del experimento viene de las fases 0 y 1 (§11), no de aquí.
 
 ### 10.1. Ruta local sin herramientas
 
@@ -210,9 +209,37 @@ Dos límites para no vender de más:
 
 El agente `local` es configuración de esta máquina y no se publica aquí, así que el comando de arriba no se puede repetir tal cual desde este repo. Lo que sí se repite sin OpenCode es el sondeo directo: `curl http://127.0.0.1:11434/api/generate` con el mismo modelo y `num_predict`.
 
-No es la fase 3 ni mueve el estado del experimento: sigue en **Diseño**. Lo que añade es que la frontera de datos tiene una salida que no es el modelo por defecto, y que su coste es esperar medio minuto por párrafo.
+No es la fase 3 ni mueve el estado del experimento. Lo que añade es que la frontera de datos tiene una salida que no es el modelo por defecto, y que su coste es esperar medio minuto por párrafo.
 
-## 11. Fuentes
+## 11. Resultados de la fase 0 y la fase 1 (2026-12-13)
+
+**Método.** Motor `openset-llm` v0.3.8 prebuilt, `llama-server` en `127.0.0.1`, contexto 4 096, lote de prefill 256, 20 hilos, decodificación greedy. Los 24 prompts de [`datos/prompts/prompts24.jsonl`](datos/prompts/prompts24.jsonl), tres repeticiones, por `/v1/chat/completions` con streaming: el primer trozo con contenido da el tiempo al primer token y la decodificación se mide entre el primero y el último. `llama-server` es un binario nativo, no un wrapper que lance un hijo, así que el pico de memoria (`VmHWM` del PID, leído de `/proc`) es del proceso real. Governor en `performance`. Los pesos se verificaron contra el SHA256 que publica Hugging Face.
+
+Tres límites del montaje que condicionan la tabla: los cinco brazos corrieron **solo en CPU, sin `-ngl`**, así que el pico RSS no incluye VRAM y esta fase no prueba el reparto con GPU que §3 asigna al Bolt y al Nano; el tope de salida fue **128 tokens**, que A, B y E alcanzan, de modo que su respuesta se trunca y la decodificación mide ritmo, no respuesta completa; y la decodificación del lote se contó por deltas del stream, un token por delta (la salida coincide con el tope), método que `medir.py` conserva como respaldo y que ahora prefiere los `timings` del servidor cuando llegan.
+
+| Brazo | Decodificación (mediana [mín–máx]) | Prefill | Primer token | Pico RSS | ¿Cabe en 8 GB? |
+|---|---|---|---|---|---|
+| B · Bonsai 2 9B PTQ1_0 | 11,2 tok/s [9,7–20,3] | 35,9 tok/s | 1,62 s | 2 474 MiB | sí |
+| D · Nemotron Nano 4B Q4_K_M | 16,2 tok/s [15,6–16,4] | 42,4 tok/s | 1,43 s | 3 537 MiB | sí |
+| A · Bonsai 2 27B PTQ1_0 | 7,4 tok/s [6,6–7,5] | 17,9 tok/s | 3,23 s | **6 418 MiB** | sí, por 1,2 GiB |
+| E · qwen2.5-coder 7B Q4_K_M | 12,3 tok/s [8,2–12,7] | 39,7 tok/s | 1,41 s | 7 740 MiB | no |
+| C · Nemotron Bolt E4B Q4_K_M | 13,5 tok/s [13,3–13,7] | 53,6 tok/s | 0,96 s | 7 989 MiB | no |
+
+Datos crudos en [`datos/medidas.jsonl`](datos/medidas.jsonl) (360 filas) y resumen en [`datos/resumen-brazos.csv`](datos/resumen-brazos.csv). El CSV añade dos columnas derivadas, `pasa_5tok_s` y `cabe_8GB`, que `medir.py` no escribe: se compusieron a mano a partir de las cifras del JSONL.
+
+**Lo que sale de aquí:**
+
+1. **La promesa del titular se sostiene, con letra pequeña.** El 27B ternary arranca en un CPU sin AVX-512 y su pico con 4 096 de contexto es 6 418 MiB: 6,27 GiB, que caben bajo los 8 GB de la promesa (7,45 GiB) con 1,2 GiB de margen. No descuenta el sistema operativo; la cabeza MTP, que aquí iba desactivada, tampoco entra en esa cifra.
+2. **Caber no es servir de todo.** A 7,4 tok/s el 27B pasa el umbral de 5 tok/s de esta ficha y se queda por debajo de los 10 que pediría una conversación con el modelo respondiendo mientras lees. Es un ritmo de lote, no de chat. El Nano 4B, con una séptima parte de los parámetros, dobla esa velocidad.
+3. **El «4 GB» del Bolt no se sostiene en CPU.** Su archivo Q4_K_M es de 6,18 GB y el proceso llega a 7 989 MiB: casi el doble de 4 GiB. El reparto con la GPU de 4 GiB no se probó; lo medido aquí es CPU sola, y esa es la parte que falta para cerrar la pregunta.
+4. **El endpoint crudo mató a un brazo y casi a otro.** Por `/completion`, sin plantilla, el Nano devolvía un token y se callaba en las 72 peticiones, y el 27B hacía lo mismo con el prompt de traducción. Con la plantilla de chat los dos responden. La primera tanda está guardada en `artefactos/raw-completion` fuera del repositorio: no se publica porque no es una medición del servidor que usa un usuario.
+5. **El governor no movió la aguja.** En una prueba aparte con el 9B y un prompt suelto, 14,61 tok/s con `powersave` y 14,74 con `performance`: dentro del ruido. No son la mediana de la tabla —esa es 11,2 con otro prompt y 24 repeticiones—. De aquí solo se sigue que cambiar el governor no cambia el ritmo; esta prueba no aísla la causa del límite.
+6. **La dispersión pesa.** El 9B dio 11,1 tok/s en la primera repetición y 16,4 en la tercera, con la misma carga. Esa diferencia (5,3 tok/s) es mayor que la que separa al Bolt del 7B (1,1). Con 24 prompts y tres repeticiones se pueden descartar brazos, no ordenarlos.
+7. **El MTP va desactivado.** El injerto de la cabeza de predicción múltiple pide `numpy` y `pyyaml` en un venv y este equipo no tiene `python3-venv`. La documentación del motor estima 1,4–1,9× de velocidad con ella; sin medirla aquí, las cifras de esta tabla son un suelo, no el techo del motor.
+
+**Lo que estas cifras no dicen:** nada sobre calidad, nada sobre tool calls, nada sobre otras máquinas y nada sobre cómo se degradan en una sesión larga. Eso son las fases 2, 3 y 4.
+
+## 12. Fuentes
 
 - [`openset-llm`](https://github.com/opensetlabs/openset-llm) — motor y método de medida.
 - [Bonsai 2 27B GGUF](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf) — pesos ternary y tamaños.
