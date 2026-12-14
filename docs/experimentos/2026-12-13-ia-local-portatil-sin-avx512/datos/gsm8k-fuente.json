@@ -1,0 +1,18 @@
+{
+  "conjunto": "GSM8K",
+  "repositorio": "https://github.com/openai/grade-school-math",
+  "archivo": "grade_school_math/data/test.jsonl",
+  "url_descarga": "https://raw.githubusercontent.com/openai/grade-school-math/b0bb162abedc65e1fdd8e93ed090fd7598ee68bc/grade_school_math/data/test.jsonl",
+  "commit": "b0bb162abedc65e1fdd8e93ed090fd7598ee68bc",
+  "fecha_commit": "2021-10-28",
+  "licencia": "MIT",
+  "licencia_url": "https://github.com/openai/grade-school-math/blob/master/LICENSE",
+  "subconjunto": "primeros 40 items del test oficial (lineas 1-40)",
+  "ids": "gsm8k-0 a gsm8k-39",
+  "sha256_archivo_completo": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+  "bytes_archivo_completo": 749738,
+  "items_archivo_completo": 1319,
+  "descargado": "2026-12-14",
+  "publicado_en_repositorio": false,
+  "nota": "El corpus completo no se guarda en el repositorio y las preguntas no se publican como tales; las respuestas del modelo de datos/calidad.jsonl pueden reproducir parte del enunciado. La evaluacion compara el numero final por coincidencia exacta."
+}

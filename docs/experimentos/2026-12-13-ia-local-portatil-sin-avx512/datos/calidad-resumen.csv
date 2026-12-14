@@ -1,0 +1,16 @@
+brazo,conjunto,pasados,total
+nano,codigo,20,20
+nano,gsm8k,36,40
+nano,json,10,10
+qwen7b,codigo,20,20
+qwen7b,gsm8k,30,40
+qwen7b,json,10,10
+bolt,codigo,20,20
+bolt,gsm8k,35,40
+bolt,json,10,10
+9b,codigo,19,20
+9b,gsm8k,32,40
+9b,json,9,10
+27b,codigo,20,20
+27b,gsm8k,32,40
+27b,json,10,10
