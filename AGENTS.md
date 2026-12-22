@@ -19,7 +19,7 @@ Aquí se escribe como **ingeniero de IA aplicada con criterio de seguridad**: se
 - Lab independiente del lab final de ciberseguridad: si se enlaza desde el portfolio, el alcance y los experimentos van separados.
 - El cuaderno de laboratorio (`docs/referencia/bitacora-decisiones-aprendizaje.md`) es una excepción declarada a la regla de no guardar registros: recoge hechos, fallos y decisiones del laboratorio con fecha y resultado, y mantiene allí los ejes de aprendizaje (hardware y cuantización, clientes, RAG y agentes, evaluación y robustez). No se duplica en `experimentos/`, que guarda lo que se probó, no por qué se decidió.
 - No reescribas un experimento cerrado: si hay que corregirlo, se anota la fecha, el motivo y lo que cambia; los artefactos no se tocan.
-- Sin secretos, credenciales ni datos personales.
+- Sin secretos, credenciales ni datos personales. No se añaden rutas locales del equipo (prefijos de directorio personal o `~`) ni menciones o enlaces a repositorios privados en archivos nuevos, modificados o commits nuevos; en documentos, scripts y evidencias se usan rutas relativas al clon o variables. El historial completo se revisa antes de abrir o publicar un cambio y la exposición histórica se documenta sin reescribir para ocultar errores.
 
 ## Contrato editorial
 
