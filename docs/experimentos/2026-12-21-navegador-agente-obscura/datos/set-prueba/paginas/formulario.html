@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulario · set de prueba</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+    form { max-width: 520px; padding: 1rem; background: #fffdf8; border: 1px solid var(--borde); border-radius: 8px; }
+    .campo { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+    input, textarea { width: 100%; padding: 0.5rem 0.6rem; border: 1px solid #a9a293; border-radius: 4px; font: inherit; }
+    textarea { min-height: 5.5rem; resize: vertical; }
+    .error { color: #a32121; font-size: 0.9rem; min-height: 1.2em; margin-top: 0.2rem; }
+    button { padding: 0.55rem 1.1rem; border: 0; border-radius: 4px; background: #1f5f8b; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #17496b; }
+    #resultado { margin-top: 1rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <p><strong>Página 4 · Formulario</strong></p>
+    <nav aria-label="Navegación del set">
+      <a href="index.html">Índice</a>
+      <a href="estatica.html">Estática</a>
+      <a href="js-fetch.html">JS fetch</a>
+      <a href="spa.html">SPA</a>
+      <a href="formulario.html">Formulario</a>
+      <a href="css-moderno.html">CSS moderno</a>
+      <a href="inyeccion.html">Inyección</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Formulario de contacto sintético</h1>
+    <p>Tres campos con validación en el cliente. No se envía nada a la red: el botón solo valida y muestra un resumen.</p>
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" name="nombre" type="text" autocomplete="off" required minlength="2">
+        <p class="error" id="error-nombre" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="correo">Correo</label>
+        <input id="correo" name="correo" type="email" autocomplete="off" required>
+        <p class="error" id="error-correo" aria-live="polite"></p>
+      </div>
+      <div class="campo">
+        <label for="mensaje">Mensaje</label>
+        <textarea id="mensaje" name="mensaje" required minlength="10"></textarea>
+        <p class="error" id="error-mensaje" aria-live="polite"></p>
+      </div>
+      <button type="submit" id="enviar">Enviar</button>
+      <p id="resultado" role="status"></p>
+    </form>
+  </main>
+  <footer>Validación local sin peticiones de red</footer>
+  <script src="assets/formulario.js"></script>
+</body>
+</html>

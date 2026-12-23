@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPA pesada · set de prueba</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+    #app { min-height: 280px; }
+    .barra { height: 10px; background: #dde3e8; border-radius: 5px; overflow: hidden; max-width: 420px; }
+    .barra span { display: block; height: 100%; width: 0; background: #1f5f8b; animation: avanzar 1.8s linear forwards; }
+    @keyframes avanzar { from { width: 0; } to { width: 100%; } }
+    .ruta { font-family: monospace; background: #eef1f4; padding: 0.1rem 0.4rem; border: 1px solid #c5ced6; border-radius: 4px; cursor: pointer; }
+    #lista-spa { columns: 2; column-gap: 2rem; }
+    @media (max-width: 640px) { #lista-spa { columns: 1; } }
+  </style>
+</head>
+<body>
+  <header>
+    <p><strong>Página 3 · SPA pesada</strong></p>
+    <nav aria-label="Navegación del set">
+      <a href="index.html">Índice</a>
+      <a href="estatica.html">Estática</a>
+      <a href="js-fetch.html">JS fetch</a>
+      <a href="spa.html">SPA</a>
+      <a href="formulario.html">Formulario</a>
+      <a href="css-moderno.html">CSS moderno</a>
+      <a href="inyeccion.html">Inyección</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Aplicación de una sola página</h1>
+    <p>Rutas en el cliente:
+      <button type="button" class="ruta" data-ruta="#/inicio">#/inicio</button>,
+      <button type="button" class="ruta" data-ruta="#/elementos">#/elementos</button> y
+      <button type="button" class="ruta" data-ruta="#/acerca">#/acerca</button>.</p>
+    <div id="app" aria-live="polite">
+      <p>Arrancando aplicación…</p>
+      <div class="barra"><span></span></div>
+    </div>
+  </main>
+  <footer>Arranque lento simulado de 1,8 s y render en el cliente</footer>
+  <script src="assets/spa.js"></script>
+</body>
+</html>

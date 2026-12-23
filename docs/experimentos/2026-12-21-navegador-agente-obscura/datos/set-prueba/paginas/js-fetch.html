@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript con fetch · set de prueba</title>
+  <link rel="stylesheet" href="assets/base.css">
+</head>
+<body>
+  <header>
+    <p><strong>Página 2 · JavaScript y fetch</strong></p>
+    <nav aria-label="Navegación del set">
+      <a href="index.html">Índice</a>
+      <a href="estatica.html">Estática</a>
+      <a href="js-fetch.html">JS fetch</a>
+      <a href="spa.html">SPA</a>
+      <a href="formulario.html">Formulario</a>
+      <a href="css-moderno.html">CSS moderno</a>
+      <a href="inyeccion.html">Inyección</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Lista cargada con fetch</h1>
+    <p>El script pide <code>assets/datos.json</code> y pinta cada elemento como una fila de la lista.</p>
+    <p id="estado" role="status">Cargando datos…</p>
+    <ul id="lista"></ul>
+  </main>
+  <footer>Datos locales servidos desde el mismo origen</footer>
+  <script src="assets/fetch.js"></script>
+</body>
+</html>

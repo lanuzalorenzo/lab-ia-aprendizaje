@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 80" width="220" height="80" role="img" aria-labelledby="titulo">
+  <title id="titulo">Logotipo del set de prueba</title>
+  <rect x="2" y="2" width="216" height="76" rx="10" fill="#1d2733"/>
+  <circle cx="34" cy="40" r="18" fill="#f08c28"/>
+  <path d="M62 24h120v8H62zM62 40h88v8H62zM62 56h104v8H62z" fill="#f7f5ef"/>
+</svg>
