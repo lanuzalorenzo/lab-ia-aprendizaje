@@ -1,0 +1,203 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "2a",
+  "fecha_utc": "2026-12-23T22:30:04Z",
+  "bloque": "2026-12-23-1",
+  "estado": "Parcial",
+  "motivo_estado": "Un solo bloque de mediciones (bloque 2026-12-23-1): según el protocolo, el resultado queda en estado Parcial, no Validado. No hay un segundo bloque independiente que permita declarar reproducibilidad.",
+  "objetivo": "Contar las herramientas del servidor MCP de Obscura por stdio con el catálogo completo y con --slim, medir los tokens del esquema con el tokenizador del modelo fijado y compararlos con la ventana de 16K.",
+  "modelo": {
+    "id": "qwen2.5-coder:7b",
+    "archivo": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "sha256": "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6",
+    "tokenizador": "llama.cpp llama-server, endpoint POST /tokenize",
+    "llama_server_version": "version: 0.2.0-dev (build 10777, commit e3de71522)",
+    "llama_server_sha256": "3c7090fb24b8461565e7c93b2e9731b09b876ded1003555bdc6467366c3d3f42",
+    "contencion_tokenizador": "docker run en una red interna sin ruta a Internet ni al host, sin puertos publicados, --read-only, --cap-drop ALL, no-new-privileges, uid/gid del usuario local, pids_limit 128, mem_limit 8g y tmpfs para /tmp; el host consulta el endpoint por la IP interna de esa red",
+    "ventana_contexto_tokens": 16384,
+    "nota_ventana": "16K es la ventana sincronizada del modelo local en el laboratorio; el esquema es solo una parte del prompt."
+  },
+  "obscura": {
+    "release": "v0.2.9",
+    "binario": "obscura",
+    "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+    "worker": "obscura-worker",
+    "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+    "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+    "transporte": "stdio",
+    "contencion": "docker run con --network none, --read-only, --cap-drop ALL, no-new-privileges, uid/gid 65532, pids_limit 128, mem_limit 512m y tmpfs para /tmp y /var/lib/obscura"
+  },
+  "metodo": {
+    "protocolo": "initialize (protocolVersion 2025-06-18) y espera de su respuesta; después notifications/initialized y tools/list",
+    "texto_medido": "tokens_esquema sobre el JSON compacto reconstruido como {'tools': [...]} a partir de la lista tools de tools/list (conserva tools y descarta otras claves de result si las hubiera), con separadores ',' y ':', ensure_ascii=false; se anotan también el JSON indentado y la línea JSON-RPC completa",
+    "tokenizador": "POST /tokenize de llama-server con el GGUF fijado de qwen2.5-coder:7b (SHA256 1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6)",
+    "repeticiones": 3,
+    "nota": "El cliente MCP puede envolver las herramientas con su propia plantilla de chat; esta cifra mide el esquema devuelto por el servidor, no el prompt completo de un cliente concreto."
+  },
+  "resultados": {
+    "completo": {
+      "herramientas": 38,
+      "nombres": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click",
+        "browser_fill",
+        "browser_type",
+        "browser_press_key",
+        "browser_select_option",
+        "browser_evaluate",
+        "browser_wait_for_function",
+        "browser_wait_for",
+        "browser_network_requests",
+        "browser_console_messages",
+        "browser_close",
+        "browser_markdown",
+        "browser_links",
+        "browser_interactive_elements",
+        "browser_back",
+        "browser_forward",
+        "browser_reload",
+        "browser_get_cookies",
+        "browser_set_cookie",
+        "browser_clear_cookies",
+        "browser_wait_for_text",
+        "browser_detect_forms",
+        "browser_fill_form",
+        "browser_scroll",
+        "browser_get_attribute",
+        "browser_count",
+        "browser_extract",
+        "browser_tab_new",
+        "browser_tab_list",
+        "browser_tab_switch",
+        "browser_tab_close",
+        "browser_search",
+        "browser_storage_state",
+        "browser_set_storage_state",
+        "browser_screenshot",
+        "browser_pdf"
+      ],
+      "tokens_esquema": 2875,
+      "tokens_esquema_indentado": 4547,
+      "tokens_linea_jsonrpc": 2889,
+      "bytes_esquema_compacto": 13270,
+      "bytes_linea_jsonrpc": 13304,
+      "sha256_esquema_compacto": "e90adde1fc1f97f218c5bbe8f99c01b0867dded2ffecbb21a127e97f81dbc2c4",
+      "porcentaje_ventana_16k": 17.55,
+      "cabe_solo_esquema_en_16k": true,
+      "tokens_por_herramienta": {
+        "browser_navigate": 79,
+        "browser_snapshot": 87,
+        "browser_click": 81,
+        "browser_fill": 67,
+        "browser_type": 72,
+        "browser_press_key": 74,
+        "browser_select_option": 70,
+        "browser_evaluate": 87,
+        "browser_wait_for_function": 98,
+        "browser_wait_for": 68,
+        "browser_network_requests": 32,
+        "browser_console_messages": 30,
+        "browser_close": 28,
+        "browser_markdown": 81,
+        "browser_links": 95,
+        "browser_interactive_elements": 98,
+        "browser_back": 35,
+        "browser_forward": 26,
+        "browser_reload": 24,
+        "browser_get_cookies": 55,
+        "browser_set_cookie": 106,
+        "browser_clear_cookies": 28,
+        "browser_wait_for_text": 77,
+        "browser_detect_forms": 57,
+        "browser_fill_form": 178,
+        "browser_scroll": 130,
+        "browser_get_attribute": 92,
+        "browser_count": 47,
+        "browser_extract": 140,
+        "browser_tab_new": 67,
+        "browser_tab_list": 38,
+        "browser_tab_switch": 52,
+        "browser_tab_close": 52,
+        "browser_search": 109,
+        "browser_storage_state": 55,
+        "browser_set_storage_state": 81,
+        "browser_screenshot": 102,
+        "browser_pdf": 195
+      },
+      "inicializacion": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "capabilities": {
+          "tools": {}
+        }
+      },
+      "repeticiones": 3,
+      "determinista": true,
+      "stderr_bytes": 0
+    },
+    "slim": {
+      "herramientas": 9,
+      "nombres": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click",
+        "browser_fill",
+        "browser_evaluate",
+        "browser_wait_for",
+        "browser_close",
+        "browser_markdown",
+        "browser_screenshot"
+      ],
+      "tokens_esquema": 677,
+      "tokens_esquema_indentado": 1083,
+      "tokens_linea_jsonrpc": 691,
+      "bytes_esquema_compacto": 3153,
+      "bytes_linea_jsonrpc": 3187,
+      "sha256_esquema_compacto": "811dba6ab58a0fdaaaac3120f632cb463fd25882dc163116a1b5bbc7dd7a078d",
+      "porcentaje_ventana_16k": 4.13,
+      "cabe_solo_esquema_en_16k": true,
+      "tokens_por_herramienta": {
+        "browser_navigate": 79,
+        "browser_snapshot": 87,
+        "browser_click": 81,
+        "browser_fill": 67,
+        "browser_evaluate": 87,
+        "browser_wait_for": 68,
+        "browser_close": 28,
+        "browser_markdown": 81,
+        "browser_screenshot": 102
+      },
+      "inicializacion": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "capabilities": {
+          "tools": {}
+        }
+      },
+      "repeticiones": 3,
+      "determinista": true,
+      "stderr_bytes": 0
+    }
+  },
+  "comparativa": {
+    "herramientas_menos": 29,
+    "herramientas_reduccion_pct": 76.32,
+    "tokens_esquema_menos": 2198,
+    "tokens_reduccion_pct": 76.45,
+    "slim_cabe_solo_esquema_en_16k": true,
+    "completo_cabe_solo_esquema_en_16k": true
+  },
+  "limites": [
+    "La medición es de un único equipo y una única versión fijada de Obscura (v0.2.9).",
+    "Solo se mide el esquema del catálogo; no mide el prompt de sistema, los resultados de herramientas ni la tarea.",
+    "Un solo bloque de mediciones deja el resultado en estado Parcial.",
+    "No se mide el coste en tokens de las respuestas de las herramientas ni el comportamiento del modelo con ese esquema."
+  ]
+}
