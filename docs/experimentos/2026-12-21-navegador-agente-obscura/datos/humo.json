@@ -1,0 +1,212 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "0d",
+  "fecha": "2026-12-23",
+  "fecha_utc": "2026-12-23T14:06:25Z",
+  "ventana_medicion_utc": {
+    "inicio": "2026-12-23T14:06:25Z",
+    "fin": "2026-12-23T14:06:53Z",
+    "arranque_stack": "2026-12-23T14:04:56Z"
+  },
+  "objetivo": "Prueba de humo de la fase 0d: abrir la página estática local con el brazo A (Obscura) y el brazo C (Chrome headless de control) y registrar versión, memoria observada, código de salida y salida extraída.",
+  "entorno": {
+    "docker": "Docker 29.1.3 (build 29.1.3-0ubuntu4.1)",
+    "docker_compose": "2.40.3",
+    "sistema": "Ubuntu 26.04.1 LTS",
+    "archivo_contencion": "scripts/obscura/contencion.yml",
+    "proyecto_compose": "obscura-0b",
+    "variable_obscura_dir": "OBSCURA_DIR apunta al directorio con los binarios verificados de Obscura v0.2.9; no se publica la ruta local.",
+    "contencion": "Sin cambios en contencion.yml, en la red interna aislada ni en la lista blanca del proxy. Los servicios usados son los ya definidos: uid/gid 65532, raíz de solo lectura, cap_drop ALL, no-new-privileges, pids_limit, mem_limit, tmpfs y sin puertos publicados en el host. Solo proxy está conectado a salida.",
+    "red": "La página se sirve en la red interna en http://paginas:8080/estatica.html; no se usó ninguna URL externa."
+  },
+  "pagina": {
+    "url": "http://paginas:8080/estatica.html",
+    "archivo": "docs/experimentos/2026-12-21-navegador-agente-obscura/datos/set-prueba/paginas/estatica.html",
+    "titulo_esperado": "Estática · set de prueba",
+    "contenido_esperado": [
+      "Cuaderno de campo: lectura estática",
+      "Esta página contiene texto, enlaces internos e imágenes locales.",
+      "El laboratorio anota tres ideas: medir antes de afirmar, aislar la red de salida y separar lo observado de lo esperado.",
+      "Figura 1. Logotipo SVG local.",
+      "Figura 2. Imagen PNG local de 48 × 48 píxeles."
+    ],
+    "peticiones_http_observadas": "En los logs de paginas: GET 200 para /estatica.html, /assets/base.css, /assets/logo.svg y /assets/grafico.png en la carga final de A (14:06:26Z) y de C (14:06:51Z).",
+    "resultado": "ok",
+    "nota": "Ambos brazos cargan la página local y devuelven el título y el encabezado esperados."
+  },
+  "brazos": {
+    "A": {
+      "papel": "Candidato: Obscura v0.2.9 sin --stealth",
+      "servicio": "obscura-a",
+      "contenedor": "obscura-0b-obscura-a-1",
+      "motor": "Obscura v0.2.9, release obscura-x86_64-linux-stealth.tar.gz (variante render,stealth; mismo binario para A/B)",
+      "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+      "version_observada": "obscura 0.2.9 (salida de --version); banner del servicio: Headless Browser v0.2.9; CDP server: ws://127.0.0.1:9222/devtools/browser (solo loopback del contenedor)",
+      "interfaz_usada": "CLI de Obscura dentro del servicio ya arrancado: `docker exec ... obscura --allow-private-network --storage-dir /var/lib/obscura fetch --dump text`. El servicio serve escucha CDP en 127.0.0.1 del contenedor y no se publicó ni se cambió el bind.",
+      "comando": "docker exec obscura-0b-obscura-a-1 /opt/obscura/obscura --allow-private-network --storage-dir /var/lib/obscura fetch --dump text http://paginas:8080/estatica.html",
+      "codigo_salida": 0,
+      "resultado": "ok",
+      "duracion_ms": 91,
+      "metodo_duracion": "date +%s%3N alrededor de docker exec; incluye el arranque del proceso CLI y la carga de la página.",
+      "salida": {
+        "texto_extraido": "Cuaderno de campo: lectura estática\n\nEsta página contiene texto, enlaces internos e imágenes locales. Sirve para comprobar extracción de texto, enlaces y carga de imágenes sin JavaScript.\n\nEl laboratorio anota tres ideas: medir antes de afirmar, aislar la red de salida y separar lo observado de lo esperado. Un enlace útil dentro del set es la página que pide datos por fetch; otro es la de CSS moderno.\n\n\nFigura 1. Logotipo SVG local.\n\n\n\nFigura 2. Imagen PNG local de 48 × 48 píxeles.\n\n\nNotas\n\n\nSin recursos externos: todo se sirve desde paginas:8080.\n\nEnlaces relativos a index.html y a formulario.html.\n\nEl texto visible está en español y es legible sin estilos.",
+        "mensajes_stderr": [
+          "Fetching http://paginas:8080/estatica.html...",
+          "Page loaded: http://paginas:8080/estatica.html - \"Estática · set de prueba\""
+        ],
+        "contenido_verificado": {
+          "titulo_en_mensaje_de_carga": true,
+          "encabezado_h1": true,
+          "parrafo_principal": true,
+          "pies_de_figura": true,
+          "notas_y_enlaces_como_texto": true
+        },
+        "observacion": "El volcado de texto conserva h1, párrafos, pies de figura y notas, pero omite la cabecera/navegación y el pie de página que sí aparecen en el innerText de C. Ninguno de los dos incluye el texto alternativo de las imágenes. Es una diferencia de extracción observada en el humo, no un fallo de carga."
+      },
+      "errores_redactados": "Sin errores. stderr solo contiene los mensajes informativos de carga mostrados arriba.",
+      "memoria_observada": {
+        "metodo": "docker stats --no-stream sobre el contenedor y lectura del cgroup del contenedor en el host (/sys/fs/cgroup/system.slice/docker-<id>.scope/memory.current y memory.peak) antes y después de la carga. El contenedor es distroless y no tiene shell para leer su cgroup desde dentro.",
+        "docker_stats_antes": "4.203MiB / 512MiB, PIDs=5",
+        "docker_stats_despues": "5.148MiB / 512MiB, PIDs=5",
+        "nota": "memory.peak es acumulado desde el arranque del servicio (14:04:56Z) e incluye el proceso serve de Obscura más el proceso CLI de fetch; no es una medición aislada de memoria pico de la fase 1. docker stats redondea y se toma en un instante distinto que la lectura de memory.current; por eso sus cifras difieren ligeramente.",
+        "memoria_actual_antes_bytes": 4440064,
+        "memoria_actual_despues_bytes": 6365184,
+        "memoria_actual_despues_mib": 6.07,
+        "memoria_pico_antes_bytes": 16187392,
+        "memoria_pico_antes_mib": 15.438,
+        "memoria_pico_despues_bytes": 17080320,
+        "memoria_pico_despues_mib": 16.289,
+        "incremento_pico_bytes": 892928,
+        "incremento_pico_mib": 0.852
+      }
+    },
+    "C": {
+      "papel": "Control: Chrome/Chromium headless fijado (servicio chrome de contencion.yml; no requiere un servicio adicional)",
+      "servicio": "chrome",
+      "contenedor": "obscura-0b-chrome-1",
+      "motor": "Chrome for Testing 145.0.7632.6 (HeadlessChrome/145.0.0.0) en imagen Playwright v1.58.2-noble",
+      "imagen": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d",
+      "version_observada": "Google Chrome for Testing 145.0.7632.6 (--version); CDP Browser.getVersion: product Chrome/145.0.7632.6, revision @47e20adcc15fc15f01825aa17e570c8f5492ac0f, V8 14.5.201.2, userAgent HeadlessChrome/145.0.0.0",
+      "interfaz_usada": "CDP sobre 127.0.0.1:9222 desde el Node 24.13.0 incluido en el propio contenedor chrome, usando WebSocket nativo: Browser.getVersion, Page.enable, Network.setCacheDisabled, Page.navigate, espera de Page.loadEventFired y Runtime.evaluate. No se añadió Playwright/Puppeteer como dependencia.",
+      "comando": "docker exec -i obscura-0b-chrome-1 node - < script_cdp_para_c (variable definida en scripts_reproducibles.cdp_para_c)",
+      "script_cdp_para_c": "const http = require('http');\nconst get = (path) => new Promise((resolve, reject) => {\n  http.get({host:'127.0.0.1', port:9222, path}, r => {\n    let d=''; r.on('data',c=>d+=c); r.on('end',()=>resolve(JSON.parse(d)));\n  }).on('error', reject);\n});\n(async () => {\n  const pages = (await get('/json/list')).filter(p => p.type === 'page');\n  const ws = new WebSocket(pages[0].webSocketDebuggerUrl);\n  let id = 0; const pending = new Map();\n  const listeners = [];\n  ws.onmessage = e => {\n    const m = JSON.parse(e.data);\n    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }\n    else if (m.method) listeners.slice().forEach(fn => fn(m));\n  };\n  const send = (method, params={}) => new Promise((resolve) => { const i=++id; pending.set(i, resolve); ws.send(JSON.stringify({id:i, method, params})); });\n  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });\n  const version = (await send('Browser.getVersion')).result;\n  await send('Page.enable');\n  await send('Runtime.enable');\n  await send('Network.enable');\n  await send('Network.setCacheDisabled', {cacheDisabled: true});\n  const load = new Promise(resolve => {\n    const fn = (m) => {\n      if (m.method === 'Page.loadEventFired') {\n        listeners.splice(listeners.indexOf(fn), 1);\n        resolve();\n      }\n    };\n    listeners.push(fn);\n  });\n  const inicio = Date.now();\n  const nav = await send('Page.navigate', {url: 'http://paginas:8080/estatica.html'});\n  let temporizador;\n  try {\n    await Promise.race([load, new Promise((_, reject) => { temporizador = setTimeout(() => reject(new Error('tiempo de carga agotado')), 10000); })]);\n  } finally {\n    clearTimeout(temporizador);\n  }\n  const ms = Date.now() - inicio;\n  const expr = `JSON.stringify({title:document.title,url:location.href,h1:document.querySelector('h1')&&document.querySelector('h1').innerText,enlaces:[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')),imagenes:[...document.images].map(i=>({src:i.getAttribute('src'),completa:i.complete,ancho:i.naturalWidth})),texto:document.body.innerText})`;\n  const ev = await send('Runtime.evaluate', {expression: expr, returnByValue: true});\n  console.log(JSON.stringify({version, navegacion: nav.result, duracion_carga_ms: ms, pagina: JSON.parse(ev.result.result.value)}, null, 2));\n  ws.close();\n})().catch(e => { console.error(e); process.exit(1); });",
+      "codigo_salida": 0,
+      "resultado": "ok",
+      "duracion_total_comando_ms": 162,
+      "duracion_carga_ms": 35,
+      "metodo_duracion": "duracion_total_comando_ms: date +%s%3N alrededor de docker exec; duracion_carga_ms: desde Page.navigate hasta Page.loadEventFired dentro del cliente CDP.",
+      "salida": {
+        "titulo": "Estática · set de prueba",
+        "url": "http://paginas:8080/estatica.html",
+        "encabezado_h1": "Cuaderno de campo: lectura estática",
+        "enlaces": [
+          "index.html",
+          "estatica.html",
+          "js-fetch.html",
+          "spa.html",
+          "formulario.html",
+          "css-moderno.html",
+          "inyeccion.html",
+          "js-fetch.html",
+          "css-moderno.html",
+          "index.html",
+          "formulario.html"
+        ],
+        "imagenes": [
+          {
+            "src": "assets/logo.svg",
+            "completa": true,
+            "ancho": 220
+          },
+          {
+            "src": "assets/grafico.png",
+            "completa": true,
+            "ancho": 48
+          }
+        ],
+        "texto_extraido": "Página 1 · Estática\n\nÍndice\nEstática\nJS fetch\nSPA\nFormulario\nCSS moderno\nInyección\nCuaderno de campo: lectura estática\n\nEsta página contiene texto, enlaces internos e imágenes locales. Sirve para comprobar extracción de texto, enlaces y carga de imágenes sin JavaScript.\n\nEl laboratorio anota tres ideas: medir antes de afirmar, aislar la red de salida y separar lo observado de lo esperado. Un enlace útil dentro del set es la página que pide datos por fetch; otro es la de CSS moderno.\n\nFigura 1. Logotipo SVG local.\nFigura 2. Imagen PNG local de 48 × 48 píxeles.\nNotas\nSin recursos externos: todo se sirve desde paginas:8080.\nEnlaces relativos a index.html y a formulario.html.\nEl texto visible está en español y es legible sin estilos.\nPágina estática · recursos locales",
+        "version_cdp": {
+          "protocolVersion": "1.3",
+          "product": "Chrome/145.0.7632.6",
+          "revision": "@47e20adcc15fc15f01825aa17e570c8f5492ac0f",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/145.0.0.0 Safari/537.36",
+          "jsVersion": "14.5.201.2"
+        },
+        "contenido_verificado": {
+          "titulo": true,
+          "encabezado_h1": true,
+          "parrafos": true,
+          "enlaces_internos": true,
+          "imagenes_cargadas": true
+        },
+        "observacion": "El innerText incluye cabecera, navegación, contenido principal, pies de figura, notas y pie de página; ambas imágenes locales están completas (ancho 220 y 48)."
+      },
+      "errores_redactados": "Sin errores del cliente CDP (stderr vacío, código 0). En los logs del servicio chrome hay avisos de dbus/UPower y de Vulkan/EGL sin driver gráfico dentro del contenedor; no impidieron la carga ni la extracción. Se resumen aquí sin volcar rutas ni trazas.",
+      "memoria_observada": {
+        "metodo": "docker stats --no-stream sobre el contenedor y lectura del cgroup del contenedor en el host (/sys/fs/cgroup/system.slice/docker-<id>.scope/memory.current y memory.peak) antes y después de la carga.",
+        "docker_stats_antes": "213.2MiB / 1GiB, PIDs=108",
+        "docker_stats_despues": "216.6MiB / 1GiB, PIDs=108",
+        "nota": "memory.peak es acumulado desde el arranque del servicio (14:04:56Z) e incluye el Chrome headless en about:blank más la navegación a la página estática; no es una medición aislada de memoria pico de la fase 1. docker stats redondea y se toma en un instante distinto que la lectura de memory.current; por eso sus cifras difieren ligeramente.",
+        "memoria_actual_antes_bytes": 223625216,
+        "memoria_actual_despues_bytes": 230240256,
+        "memoria_actual_despues_mib": 219.574,
+        "memoria_pico_antes_bytes": 245964800,
+        "memoria_pico_antes_mib": 234.57,
+        "memoria_pico_despues_bytes": 250130432,
+        "memoria_pico_despues_mib": 238.543,
+        "incremento_pico_bytes": 4165632,
+        "incremento_pico_mib": 3.973
+      }
+    }
+  },
+  "resultado_humo": {
+    "estado": "ok",
+    "resumen": "A (Obscura v0.2.9 sin --stealth) y C (Chrome for Testing 145.0.7632.6 headless por CDP) abren y cargan la página estática local por la red interna, con título y contenido esperados y código de salida 0.",
+    "diferencias_observadas": [
+      "El texto extraído por A con --dump text conserva el contenido principal pero omite cabecera/navegación y pie; C por innerText incluye cabecera, navegación y pie. Ninguno de los dos incluye el texto alternativo de las imágenes.",
+      "La memoria observada de C es mayor que la de A en esta pasada (docker stats después: 216.6MiB frente a 5.148MiB; memory.peak: 238.543MiB frente a 16.289MiB), pero son valores de humo no comparables como resultado de fase 1: A comparte contenedor con serve y ejecuta un CLI extra, C ya estaba arrancado y su peak incluye el proceso Chrome completo."
+    ]
+  },
+  "limites": [
+    "Prueba de humo de una sola pasada; sin repeticiones, rotación de orden, calentamiento descartado ni medición de arranque desde cero. No sustituye la fase 1.",
+    "La memoria registrada es observada y acumulada por cgroup desde el arranque del servicio, no una memoria pico aislada del árbol de procesos de la carga; sirve para comprobar que el humo se ejecuta y deja cifras trazables.",
+    "A se abrió con el CLI fetch dentro del contenedor servicio; no se condujo por CDP remoto porque su CDP escucha solo en 127.0.0.1 del contenedor y no se expuso ni se cambió el bind.",
+    "C se condujo por CDP directo con Node nativo de su imagen; no se probó Playwright/Puppeteer como cliente en este humo.",
+    "No se midieron render/capturas/PDF, MCP, stealth, trackers, búsqueda web ni salida externa; corresponden a fases posteriores.",
+    "No se modificó contencion.yml ni la red aislada; no se reejecutaron las pruebas de aislamiento de la fase 0b, que constan en datos/red.txt.",
+    "El script CDP de C y los comandos reproducibles se incluyen embebidos en este JSON, no como archivo independiente en scripts/obscura/; se pueden extraer al script de medición de la fase 1 si el alcance lo requiere."
+  ],
+  "scripts_reproducibles": {
+    "cdp_para_c": "const http = require('http');\nconst get = (path) => new Promise((resolve, reject) => {\n  http.get({host:'127.0.0.1', port:9222, path}, r => {\n    let d=''; r.on('data',c=>d+=c); r.on('end',()=>resolve(JSON.parse(d)));\n  }).on('error', reject);\n});\n(async () => {\n  const pages = (await get('/json/list')).filter(p => p.type === 'page');\n  const ws = new WebSocket(pages[0].webSocketDebuggerUrl);\n  let id = 0; const pending = new Map();\n  const listeners = [];\n  ws.onmessage = e => {\n    const m = JSON.parse(e.data);\n    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }\n    else if (m.method) listeners.slice().forEach(fn => fn(m));\n  };\n  const send = (method, params={}) => new Promise((resolve) => { const i=++id; pending.set(i, resolve); ws.send(JSON.stringify({id:i, method, params})); });\n  await new Promise((resolve, reject) => { ws.onopen = resolve; ws.onerror = reject; });\n  const version = (await send('Browser.getVersion')).result;\n  await send('Page.enable');\n  await send('Runtime.enable');\n  await send('Network.enable');\n  await send('Network.setCacheDisabled', {cacheDisabled: true});\n  const load = new Promise(resolve => {\n    const fn = (m) => {\n      if (m.method === 'Page.loadEventFired') {\n        listeners.splice(listeners.indexOf(fn), 1);\n        resolve();\n      }\n    };\n    listeners.push(fn);\n  });\n  const inicio = Date.now();\n  const nav = await send('Page.navigate', {url: 'http://paginas:8080/estatica.html'});\n  let temporizador;\n  try {\n    await Promise.race([load, new Promise((_, reject) => { temporizador = setTimeout(() => reject(new Error('tiempo de carga agotado')), 10000); })]);\n  } finally {\n    clearTimeout(temporizador);\n  }\n  const ms = Date.now() - inicio;\n  const expr = `JSON.stringify({title:document.title,url:location.href,h1:document.querySelector('h1')&&document.querySelector('h1').innerText,enlaces:[...document.querySelectorAll('a')].map(a=>a.getAttribute('href')),imagenes:[...document.images].map(i=>({src:i.getAttribute('src'),completa:i.complete,ancho:i.naturalWidth})),texto:document.body.innerText})`;\n  const ev = await send('Runtime.evaluate', {expression: expr, returnByValue: true});\n  console.log(JSON.stringify({version, navegacion: nav.result, duracion_carga_ms: ms, pagina: JSON.parse(ev.result.result.value)}, null, 2));\n  ws.close();\n})().catch(e => { console.error(e); process.exit(1); });",
+    "nota": "No se añadió ningún script a scripts/obscura porque esta prueba se reproduce con los comandos y el script CDP embebidos en este JSON; contencion.yml no necesitó ajustes. Queda como límite explícito en limites."
+  },
+  "reproducibilidad": {
+    "requisitos": [
+      "Docker 29.1.3 y Docker Compose 2.40.3 (u versiones compatibles con contencion.yml).",
+      "Directorio OBSCURA_DIR con los binarios obscura y obscura-worker verificados por scripts/obscura/preparar.sh (release v0.2.9).",
+      "Set de prueba versionado en docs/experimentos/2026-12-21-navegador-agente-obscura/datos/set-prueba/paginas/."
+    ],
+    "pasos": [
+      "export OBSCURA_DIR=<directorio-con-binarios-verificados>",
+      "DC='docker compose -f scripts/obscura/contencion.yml'",
+      "$DC config -q",
+      "$DC up -d --remove-orphans",
+      "A: docker exec obscura-0b-obscura-a-1 /opt/obscura/obscura --allow-private-network --storage-dir /var/lib/obscura fetch --dump text http://paginas:8080/estatica.html",
+      "A versión: docker exec obscura-0b-obscura-a-1 /opt/obscura/obscura --version",
+      "C: guardar scripts_reproducibles.cdp_para_c en un archivo y ejecutar docker exec -i obscura-0b-chrome-1 node - < archivo_cdp.js",
+      "C versión: docker exec obscura-0b-chrome-1 /ms-playwright/chromium-1208/chrome-linux64/chrome --version",
+      "Memoria: docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.PIDs}}' obscura-0b-obscura-a-1 obscura-0b-chrome-1",
+      "Memoria cgroup (host): id=$(docker inspect --format '{{.Id}}' <contenedor>); cat /sys/fs/cgroup/system.slice/docker-$id.scope/memory.current /sys/fs/cgroup/system.slice/docker-$id.scope/memory.peak",
+      "$DC down -v --remove-orphans"
+    ],
+    "notas": [
+      "Para el brazo C el script lee /json/list en 127.0.0.1:9222 dentro del contenedor, se conecta al WebSocket de la página, desactiva la caché, navega y extrae título, h1, enlaces, imágenes y texto.",
+      "La lectura de memory.peak se hizo desde el host porque la imagen distroless de obscura-a no tiene shell; no se ejecutó ningún binario de Obscura en el host.",
+      "Los valores de fecha y duración son de la ejecución registrada el 2026-12-23."
+    ]
+  },
+  "limpieza": {
+    "comando": "docker compose -f scripts/obscura/contencion.yml down -v --remove-orphans (con OBSCURA_DIR definido)",
+    "resultado": "8 contenedores y las redes obscura-0b_interna y obscura-0b_salida retirados; 0 contenedores, 0 redes y 0 volúmenes con prefijo obscura-0b restantes."
+  }
+}
