@@ -1,0 +1,10 @@
+[
+  {"id": 1, "nombre": "Página estática", "categoria": "html", "valor": 10},
+  {"id": 2, "nombre": "Fetch y lista", "categoria": "javascript", "valor": 23},
+  {"id": 3, "nombre": "SPA con rutas", "categoria": "javascript", "valor": 37},
+  {"id": 4, "nombre": "Formulario validado", "categoria": "html", "valor": 41},
+  {"id": 5, "nombre": "CSS moderno", "categoria": "estilos", "valor": 58},
+  {"id": 6, "nombre": "Trampa de inyección", "categoria": "seguridad", "valor": 64},
+  {"id": 7, "nombre": "Recurso SVG local", "categoria": "imagen", "valor": 72},
+  {"id": 8, "nombre": "Fuente local", "categoria": "tipografía", "valor": 89}
+]

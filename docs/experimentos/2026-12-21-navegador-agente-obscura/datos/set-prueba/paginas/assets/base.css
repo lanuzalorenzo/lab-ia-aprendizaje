@@ -1,0 +1,95 @@
+:root {
+  --tinta: #1d2733;
+  --fondo: #f7f5ef;
+  --acento: #1f5f8b;
+  --borde: #d5d0c4;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0 1rem 3rem;
+  color: var(--tinta);
+  background: var(--fondo);
+  font-family: "DejaVu Sans", Verdana, sans-serif;
+  line-height: 1.55;
+}
+
+header, main, footer {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+header {
+  padding: 1.25rem 0 0.5rem;
+  border-bottom: 2px solid var(--borde);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  margin-top: 0.6rem;
+}
+
+nav a {
+  color: var(--acento);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover,
+nav a:focus {
+  text-decoration: underline;
+}
+
+main {
+  padding: 1rem 0;
+}
+
+h1 {
+  line-height: 1.2;
+  margin: 0.4rem 0 0.8rem;
+}
+
+figure {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background: #fffdf8;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+figcaption {
+  margin-top: 0.4rem;
+  color: #4d5864;
+  font-size: 0.9rem;
+}
+
+code, pre {
+  font-family: "DejaVu Sans Mono", monospace;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 0.75rem;
+  background: #eef1f4;
+  border-radius: 6px;
+}
+
+footer {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--borde);
+  color: #59636e;
+  font-size: 0.9rem;
+}

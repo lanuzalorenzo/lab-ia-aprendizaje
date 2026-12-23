@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS moderno · set de prueba</title>
+  <link rel="stylesheet" href="assets/moderno.css">
+</head>
+<body>
+  <header class="cabecera-fija">
+    <div class="cabecera-interior">
+      <p><strong>Página 5 · CSS moderno</strong></p>
+      <nav aria-label="Navegación del set">
+        <a href="index.html">Índice</a>
+        <a href="estatica.html">Estática</a>
+        <a href="js-fetch.html">JS fetch</a>
+        <a href="spa.html">SPA</a>
+        <a href="formulario.html">Formulario</a>
+        <a href="css-moderno.html">CSS moderno</a>
+        <a href="inyeccion.html">Inyección</a>
+      </nav>
+    </div>
+  </header>
+  <div class="rejilla">
+    <aside class="panel-sticky">
+      <h2>Panel sticky</h2>
+      <p>Este panel permanece pegado al hacer scroll.</p>
+      <p id="estado-fuente">Comprobando fuente local…</p>
+    </aside>
+    <main>
+      <h1>Cabecera fija, sticky y fuente local</h1>
+      <p class="entradilla">Esta página usa una fuente propia cargada con <code>@font-face</code> desde <code>assets/fuente/DejaVuSans.ttf</code>, sin pedir nada a Internet.</p>
+      <section id="s1">
+        <h2>Sección 1: cabecera fija</h2>
+        <p>La cabecera superior usa <code>position: fixed</code> y reserva su altura con variables CSS. Al desplazarse, el contenido pasa por debajo.</p>
+      </section>
+      <section id="s2">
+        <h2>Sección 2: diseño de rejilla</h2>
+        <p>La rejilla combina una columna lateral y el contenido principal con <code>display: grid</code>. En pantallas estrechas se apila.</p>
+      </section>
+      <section id="s3">
+        <h2>Sección 3: sticky</h2>
+        <p>El panel lateral tiene <code>position: sticky; top: …</code> para acompañar la lectura mientras se recorren las secciones.</p>
+      </section>
+      <section id="s4">
+        <h2>Sección 4: relleno para probar el scroll</h2>
+        <p>Texto de relleno del laboratorio. Medir, anotar y comparar sin confundir hipótesis con resultados. Esta página no mide nada por sí sola: solo comprueba render y carga de recursos locales.</p>
+        <p>Otro párrafo de relleno para que el documento supere la altura de la ventana y se pueda observar el comportamiento de la cabecera fija y del panel sticky.</p>
+        <p>Más relleno: uno, dos, tres, cuatro, cinco. El contenido sigue siendo local y estático.</p>
+      </section>
+      <section id="s5">
+        <h2>Sección 5: final</h2>
+        <p>Fin del documento de prueba de estilos modernos.</p>
+      </section>
+    </main>
+  </div>
+  <script>
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('16px "FuenteLocalSet"').then(function (fuentes) {
+        document.getElementById("estado-fuente").textContent =
+          fuentes.length > 0 ? "Fuente local cargada: FuenteLocalSet." : "Fuente local no disponible.";
+      }).catch(function () {
+        document.getElementById("estado-fuente").textContent = "Error al cargar la fuente local.";
+      });
+    }
+  </script>
+</body>
+</html>

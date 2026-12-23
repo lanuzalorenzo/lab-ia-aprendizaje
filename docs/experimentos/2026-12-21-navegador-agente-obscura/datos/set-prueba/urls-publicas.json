@@ -1,0 +1,104 @@
+{
+  "descripcion": "Cinco URLs públicas ligeras y estables fijadas para la fase 0c. Se guarda URL, fecha, estado, URL final, tamaño, SHA256 del HTML observado y un resumen; no se guarda copia completa del contenido.",
+  "criterio": "Respuesta HTTP 200 verificada en este entorno; sin sesión ni datos personales; contenido ligero y estable.",
+  "urls": [
+    {
+      "url": "https://www.iana.org/help/example-domains",
+      "fecha_utc": "2026-12-23T12:47:29Z",
+      "estado_http": 200,
+      "url_final": "https://www.iana.org/help/example-domains",
+      "bytes": 5091,
+      "sha256": "f246a3bf2c5ec26b342f4c1b8a220d42321cef8b981210a660bb33dd32626d4f",
+      "resumen": {
+        "titulo": "Example Domains",
+        "texto": "Example Domains Domains Protocols Numbers About Instructions and Guides Example Domains A number of domains such as example.com and example.org are maintained for documentation purposes. These domains may be used as illustrative examples in documents without p…",
+        "enlaces_total": 28,
+        "enlaces_muestra": [
+          "https://www.iana.org/static/css/iana_website.1f6ad823fdc5.css",
+          "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
+          "https://www.iana.org/",
+          "https://www.iana.org/domains",
+          "https://www.iana.org/protocols"
+        ]
+      },
+      "tipo_contenido": "text/html"
+    },
+    {
+      "url": "https://www.iana.org/domains/reserved",
+      "fecha_utc": "2026-12-23T12:47:29Z",
+      "estado_http": 200,
+      "url_final": "https://www.iana.org/domains/reserved",
+      "bytes": 8673,
+      "sha256": "90365b3e1cba9c15ddaf7ffe4336afcc5b78f7a5131817dc4f33186999246d9f",
+      "resumen": {
+        "titulo": "IANA-managed Reserved Domains",
+        "texto": "IANA-managed Reserved Domains Domains Protocols Numbers About IANA-managed Reserved Domains Certain domains are set aside, and nominally registered to “IANA”, for specific policy or technical purposes. Example domains As described in RFC 2606 and RFC 6761 , a …",
+        "enlaces_total": 46,
+        "enlaces_muestra": [
+          "https://www.iana.org/static/css/iana_website.1f6ad823fdc5.css",
+          "https://www.iana.org/static/img/bookmark_icon.e14a2530b3e9.ico",
+          "https://www.iana.org/",
+          "https://www.iana.org/domains",
+          "https://www.iana.org/protocols"
+        ]
+      },
+      "tipo_contenido": "text/html"
+    },
+    {
+      "url": "https://httpbin.org/html",
+      "fecha_utc": "2026-12-23T12:47:29Z",
+      "estado_http": 200,
+      "url_final": "https://httpbin.org/html",
+      "bytes": 3741,
+      "sha256": "3f324f9914742e62cf082861ba03b207282dba781c3349bee9d7c1b5ef8e0bfe",
+      "resumen": {
+        "titulo": "Herman Melville - Moby-Dick (sin <title>)",
+        "texto": "Herman Melville - Moby-Dick Availing himself of the mild, summer-cool weather that now reigned in these latitudes, and in preparation for the peculiarly active pursuits shortly to be anticipated, Perth, the begrimed, blistered old blacksmith, had not removed h…",
+        "enlaces_total": 0,
+        "enlaces_muestra": []
+      },
+      "tipo_contenido": "text/html"
+    },
+    {
+      "url": "https://www.rfc-editor.org/rfc/rfc2606.html",
+      "fecha_utc": "2026-12-23T12:47:30Z",
+      "estado_http": 200,
+      "url_final": "https://www.rfc-editor.org/rfc/rfc2606.html",
+      "bytes": 9569,
+      "sha256": "83854f29948eb298aa80bf4c7c162fc0cb49583952055bff128b2e1b5b56946d",
+      "resumen": {
+        "titulo": "Network Working Group — RFC 2606 (sin <title>)",
+        "texto": "Network Working Group D. Eastlake Request for Comments: 2606 A. Panitz BCP: 32 June 1999 Category: Best Current Practice Reserved Top Level DNS Names Status of this Memo This document specifies an Internet Best Current Practices for the Internet Community, and…",
+        "enlaces_total": 4,
+        "enlaces_muestra": [
+          "https://www.rfc-editor.org/rfc/rfc2606",
+          "https://www.rfc-editor.org/rfc/rfc1034",
+          "https://www.rfc-editor.org/rfc/rfc1035",
+          "https://www.rfc-editor.org/rfc/rfc1591"
+        ]
+      },
+      "tipo_contenido": "text/html"
+    },
+    {
+      "url": "https://www.w3.org/",
+      "fecha_utc": "2026-12-23T12:47:30Z",
+      "estado_http": 200,
+      "url_final": "https://www.w3.org/",
+      "bytes": 50447,
+      "sha256": "76de7384ab5f8d684d5c6d957d25fe92990371d2688d1ce3bdce645535a77995",
+      "resumen": {
+        "titulo": "W3C",
+        "texto": "W3C Skip to content 日本語ホームページ Japanese website 简体中文首页 Chinese website Visit the W3C homepage Standards & groups Standards & groups Understand the various specifications, their maturity levels on the web standards track, their adoption, and the groups that deve…",
+        "enlaces_total": 74,
+        "enlaces_muestra": [
+          "https://www.w3.org/",
+          "https://www.w3.org/assets/logos/w3c-2025/favicons/favicon-32.png",
+          "https://www.w3.org/assets/logos/w3c-2025/favicons/favicon-180.png",
+          "https://www.w3.org/assets/website-2021/styles/core.css?ver=1.6",
+          "https://www.w3.org/assets/website-2021/styles/advanced.css?ver=1.6"
+        ]
+      },
+      "tipo_contenido": "text/html"
+    }
+  ]
+}
