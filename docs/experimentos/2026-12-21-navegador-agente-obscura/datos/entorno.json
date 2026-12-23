@@ -1,0 +1,72 @@
+{
+  "fecha": "2026-12-23",
+  "fase": "0a",
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "estado": "Diseño",
+  "obscura": {
+    "proyecto": "h4ckf0r0day/obscura",
+    "repositorio": "https://github.com/h4ckf0r0day/obscura",
+    "release": "v0.2.9",
+    "version": "0.2.9",
+    "fecha_release": "2026-12-10T13:15:33Z",
+    "commit": "96b49561f5682443c560bd602829360d81b7b25f",
+    "asset": "obscura-x86_64-linux-stealth.tar.gz",
+    "url": "https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.9/obscura-x86_64-linux-stealth.tar.gz",
+    "sha256": "4404ed0ca6f96152a1f57aae2dc3dd41e138da16ac5182d03cdec97a2de28d2f",
+    "bytes": 75880732,
+    "variante": "render,stealth",
+    "nota_variante": "El README de v0.2.9 documenta que el sufijo -stealth incluye render y stealth, y que el modo stealth se activa en tiempo de ejecucion con --stealth conservando el render. Es el mismo binario para los brazos A y B del protocolo.",
+    "binarios_extraidos": {
+      "obscura": {
+        "bytes": 84999256,
+        "sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f"
+      },
+      "obscura-worker": {
+        "bytes": 79838288,
+        "sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc"
+      }
+    }
+  },
+  "sha256sums": {
+    "url": "https://github.com/h4ckf0r0day/obscura/releases/download/v0.2.9/SHA256SUMS",
+    "bytes": 2172,
+    "sha256": "e3c57542291e878a697ff7a0e27a381067c4474177752d6ec1c9c3c30b02597c"
+  },
+  "licencia": {
+    "spdx": "Apache-2.0",
+    "nombre": "Apache License 2.0",
+    "archivo": "LICENSE",
+    "url": "https://raw.githubusercontent.com/h4ckf0r0day/obscura/v0.2.9/LICENSE",
+    "bytes": 11324,
+    "sha256": "50e6751797c50dedd75ef1b8a0d9e42f5f8472e9fbce91f34718e9f97b0c780a"
+  },
+  "dockerfile": {
+    "url": "https://raw.githubusercontent.com/h4ckf0r0day/obscura/v0.2.9/Dockerfile",
+    "sha256": "39df15bc1c35cfb1785e58f9651f6b1d1a8a9cc209c72e8187ef07c2121bbc70",
+    "revisado": "2026-12-23",
+    "hallazgos": [
+      "Build multi-etapa: rust:1-slim-bookworm como builder y gcr.io/distroless/cc-debian12:nonroot como imagen final (uid/gid 65532, sin shell ni gestor de paquetes).",
+      "El Dockerfile compila con --features render, sin la feature stealth; la imagen construida desde ese Dockerfile no cubre el brazo B con --stealth. Para A y B con el mismo binario se usa el archivo oficial obscura-x86_64-linux-stealth.tar.gz o se reconstruye con --features render,stealth.",
+      "Declara EXPOSE 9222 y CMD serve --port 9222 --host 0.0.0.0 dentro del contenedor; el comentario del Dockerfile indica que los bind no loopback exigen OBSCURA_CDP_TOKEN y que se publique en loopback del host.",
+      "La imagen base distroless no fija digest y el builder tampoco; el propio Dockerfile justifica no fijar distroless para recibir parches. Queda como limite de reproducibilidad por anotar en la fase 0.",
+      "El Dockerfile no verifica version ni integridad: el ARG OBSCURA_VERSION solo se imprime. El pin de version, tamaño y SHA256 lo hace scripts/obscura/preparar.sh sobre el archivo de release."
+    ]
+  },
+  "verificacion": {
+    "script": "scripts/obscura/preparar.sh",
+    "comprobado": [
+      "Descarga HTTPS del archivo fijado y tamaño de 75880732 bytes.",
+      "SHA256 del archivo coincide con el fijado en el script y con la línea correspondiente del archivo SHA256SUMS de la release; SHA256SUMS se descarga del tag v0.2.9 y se verifica con su propio tamaño y SHA256 fijados.",
+      "LICENSE v0.2.9 descargado con tamaño y SHA256 fijados y cabecera Apache License 2.0.",
+      "Contenido del tar: solo obscura y obscura-worker, ambos ejecutables; tamaños y SHA256 de ambos binarios extraídos verificados por el script.",
+      "No se ejecuta el binario en el host; la comprobación de versión en ejecución (obscura --version) queda para el contenedor de la fase 0b."
+    ]
+  },
+  "pendiente_fases_posteriores": [
+    "Verificacion de version en ejecucion dentro del contenedor (fase 0b).",
+    "Versiones o digests de Chrome/Chromium, Playwright/Puppeteer y modelo local.",
+    "Construccion o descarga de la imagen Docker y configuracion de red aislada.",
+    "Prueba de humo y resto de fases 1 a 4."
+  ],
+  "nota": "Fase 0a: solo se fija la release oficial de Obscura y se revisa su Dockerfile. No se ha ejecutado el binario en el host ni se ha construido la imagen."
+}
