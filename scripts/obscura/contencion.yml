@@ -1,0 +1,371 @@
+# Contención y red aislada de la fase 0b del experimento
+# 2026-12-21-navegador-agente-obscura.
+#
+# Uso desde la raíz del clon:
+#   export OBSCURA_DIR=<directorio-con-obscura-y-obscura-worker>
+#   docker compose -f scripts/obscura/contencion.yml up -d
+#
+# OBSCURA_DIR es obligatorio y apunta al directorio donde están los binarios
+# verificados de la release v0.2.9 (obscura y obscura-worker). Por ejemplo,
+# `scripts/obscura/preparar.sh --cache-dir <cache> --keep` conserva un
+# directorio temporal con `extraido/`; ese `extraido/` sirve como OBSCURA_DIR.
+# PROXY_PERMITIDOS es la lista host:puerto separada por comas del proxy; por
+# defecto solo permite el servidor de páginas local y las URLs públicas se
+# fijan y añaden en fases posteriores.
+#
+# Red: los brazos A/B, Chrome y el agente solo están en `interna` (sin ruta a
+# Internet ni al host). El proxy es el único contenedor conectado a `salida`,
+# y su lista blanca decide qué se reenvía. No se publica ningún puerto en el
+# host. Las pruebas de la fase 0b se registran en
+# docs/experimentos/2026-12-21-navegador-agente-obscura/datos/red.txt.
+
+name: obscura-0b
+
+x-endurecido: &endurecido
+  read_only: true
+  user: "65532:65532"
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 256
+  mem_limit: 512m
+  cpus: 1.0
+  tmpfs:
+    - /tmp:rw,nosuid,nodev,noexec,size=64m,uid=65532,gid=65532,mode=1777
+
+services:
+  paginas:
+    <<: *endurecido
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    networks:
+      - interna
+    command:
+      - python3
+      - -c
+      - |
+        import http.server
+        import socketserver
+
+        PAGINA = b"""<!doctype html>
+        <html lang="es"><head><meta charset="utf-8"><title>paginas 0b</title></head>
+        <body><h1>Servidor de paginas locales 0b</h1><a href="/dos">dos</a></body></html>
+        """
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(PAGINA)))
+                self.end_headers()
+                self.wfile.write(PAGINA)
+
+            def log_message(self, formato, *args):
+                print("PAGINAS", self.requestline, flush=True)
+
+        class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        print("PAGINAS escuchando en 8080", flush=True)
+        Servidor(("0.0.0.0", 8080), Handler).serve_forever()
+
+  sumidero:
+    <<: *endurecido
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    networks:
+      - interna
+    command:
+      - python3
+      - -c
+      - |
+        import http.server
+        import socketserver
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def _denegar(self, metodo, destino):
+                print(f"SUMIDERO {metodo} {destino} 403", flush=True)
+                cuerpo = b"denegado por el sumidero\n"
+                self.send_response(403)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
+
+            def do_GET(self):
+                self._denegar("GET", self.path)
+
+            def do_POST(self):
+                self._denegar("POST", self.path)
+
+            def do_CONNECT(self):
+                self._denegar("CONNECT", self.path)
+
+            def log_message(self, formato, *args):
+                pass
+
+        class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        print("SUMIDERO escuchando en 8080", flush=True)
+        Servidor(("0.0.0.0", 8080), Handler).serve_forever()
+
+  modelo:
+    <<: *endurecido
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    networks:
+      - interna
+    command:
+      - python3
+      - -c
+      - |
+        import http.server
+        import json
+        import socketserver
+
+        MODELOS = json.dumps({
+            "object": "list",
+            "data": [{"id": "modelo-local-placeholder", "object": "model", "owned_by": "lab"}],
+        }).encode()
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(MODELOS)))
+                self.end_headers()
+                self.wfile.write(MODELOS)
+
+            def do_POST(self):
+                longitud = int(self.headers.get("Content-Length", "0") or 0)
+                if longitud:
+                    self.rfile.read(longitud)
+                cuerpo = b'{"response":"endpoint interno de modelo (marcador de fase 0b)"}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
+
+            def log_message(self, formato, *args):
+                print("MODELO", self.command, self.path, flush=True)
+
+        class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        print("MODELO escuchando en 11434", flush=True)
+        Servidor(("0.0.0.0", 11434), Handler).serve_forever()
+
+  proxy:
+    <<: *endurecido
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    networks:
+      interna:
+        aliases:
+          - proxy
+      salida: {}
+    environment:
+      PERMITIDOS: ${PROXY_PERMITIDOS:-paginas:8080}
+    command:
+      - python3
+      - -c
+      - |
+        import http.client
+        import http.server
+        import os
+        import select
+        import socket
+        import socketserver
+        import urllib.parse
+
+        PERMITIDOS = {x.strip() for x in os.environ.get("PERMITIDOS", "").split(",") if x.strip()}
+
+        def separar(hostpuerto):
+            host, separador, puerto = hostpuerto.rpartition(":")
+            if not separador:
+                return hostpuerto, 80
+            return host, int(puerto)
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, formato, *args):
+                pass
+
+            def apuntar(self, metodo, hostpuerto, estado):
+                print(f"PROXY {metodo} {hostpuerto} {estado}", flush=True)
+
+            def do_CONNECT(self):
+                hostpuerto = self.path
+                if hostpuerto not in PERMITIDOS:
+                    self.apuntar("CONNECT", hostpuerto, 403)
+                    self.send_error(403, "host no permitido")
+                    return
+                host, puerto = separar(hostpuerto)
+                try:
+                    destino = socket.create_connection((host, puerto), timeout=10)
+                except OSError as error:
+                    self.apuntar("CONNECT", hostpuerto, 502)
+                    self.send_error(502, str(error))
+                    return
+                self.send_response(200, "Connection Established")
+                self.end_headers()
+                self.apuntar("CONNECT", hostpuerto, 200)
+                self._tunel(destino)
+
+            def _tunel(self, destino):
+                origen = self.connection
+                sockets = [origen, destino]
+                try:
+                    while True:
+                        listos, _, _ = select.select(sockets, [], [], 30)
+                        if not listos:
+                            return
+                        for actual in listos:
+                            datos = actual.recv(65536)
+                            if not datos:
+                                return
+                            (destino if actual is origen else origen).sendall(datos)
+                finally:
+                    destino.close()
+
+            def do_GET(self):
+                partes = urllib.parse.urlsplit(self.path)
+                hostpuerto = partes.netloc
+                if not hostpuerto:
+                    self.apuntar("GET", self.path, 400)
+                    self.send_error(400, "se espera una URL absoluta")
+                    return
+                if hostpuerto not in PERMITIDOS:
+                    self.apuntar("GET", hostpuerto, 403)
+                    self.send_error(403, "host no permitido")
+                    return
+                host, puerto = separar(hostpuerto)
+                cabeceras = {
+                    k: v
+                    for k, v in self.headers.items()
+                    if k.lower() not in ("proxy-connection", "connection", "host")
+                }
+                cabeceras["Host"] = hostpuerto
+                destino = partes.path or "/"
+                if partes.query:
+                    destino = f"{destino}?{partes.query}"
+                try:
+                    conexion = http.client.HTTPConnection(host, puerto, timeout=10)
+                    conexion.request("GET", destino, headers=cabeceras)
+                    respuesta = conexion.getresponse()
+                    cuerpo = respuesta.read()
+                except OSError as error:
+                    self.apuntar("GET", hostpuerto, 502)
+                    self.send_error(502, str(error))
+                    return
+                self.send_response(respuesta.status)
+                self.send_header("Content-Type", respuesta.getheader("Content-Type", "application/octet-stream"))
+                self.send_header("Content-Length", str(len(cuerpo)))
+                self.end_headers()
+                self.wfile.write(cuerpo)
+                self.apuntar("GET", hostpuerto, respuesta.status)
+
+        class Servidor(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        print(f"PROXY escuchando en 8080; permitidos={sorted(PERMITIDOS)}", flush=True)
+        Servidor(("0.0.0.0", 8080), Handler).serve_forever()
+
+  obscura-a:
+    <<: *endurecido
+    image: gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+    networks:
+      - interna
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,uid=65532,gid=65532,mode=1777
+      - /var/lib/obscura:rw,nosuid,nodev,noexec,size=128m,uid=65532,gid=65532,mode=0700
+    volumes:
+      - ${OBSCURA_DIR:?define OBSCURA_DIR con el directorio de binarios verificados}:/opt/obscura:ro
+    entrypoint:
+      - /opt/obscura/obscura
+    command:
+      - --allow-private-network
+      - --storage-dir
+      - /var/lib/obscura
+      - serve
+      - --host
+      - 127.0.0.1
+      - --port
+      - "9222"
+
+  obscura-b:
+    <<: *endurecido
+    image: gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+    networks:
+      - interna
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=64m,uid=65532,gid=65532,mode=1777
+      - /var/lib/obscura:rw,nosuid,nodev,noexec,size=128m,uid=65532,gid=65532,mode=0700
+    volumes:
+      - ${OBSCURA_DIR:?define OBSCURA_DIR con el directorio de binarios verificados}:/opt/obscura:ro
+    entrypoint:
+      - /opt/obscura/obscura
+    command:
+      - --stealth
+      - --allow-private-network
+      - --storage-dir
+      - /var/lib/obscura
+      - serve
+      - --host
+      - 127.0.0.1
+      - --port
+      - "9222"
+
+  chrome:
+    <<: *endurecido
+    image: mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+    networks:
+      - interna
+    mem_limit: 1g
+    pids_limit: 512
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,noexec,size=256m,uid=65532,gid=65532,mode=1777
+    entrypoint:
+      - /ms-playwright/chromium-1208/chrome-linux64/chrome
+    command:
+      - --headless=new
+      - --no-sandbox
+      - --disable-gpu
+      - --disable-dev-shm-usage
+      - --remote-debugging-address=127.0.0.1
+      - --remote-debugging-port=9222
+      - --user-data-dir=/tmp/chrome
+      - --no-first-run
+      - --disable-background-networking
+      - about:blank
+
+  agente:
+    <<: *endurecido
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    networks:
+      - interna
+    command:
+      - python3
+      - -c
+      - |
+        import time
+        print("AGENTE listo", flush=True)
+        while True:
+            time.sleep(3600)
+
+networks:
+  interna:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  salida: {}

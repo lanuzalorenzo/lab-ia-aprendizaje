@@ -1,0 +1,223 @@
+Fase 0b — contención y red aislada
+Experimento: 2026-12-21-navegador-agente-obscura
+Fecha de ejecución: 2026-12-23
+Entorno: Docker 29.1.3, Docker Compose 2.40.3, Ubuntu 26.04.1, Linux 7.0.0-42-generic, 20 núcleos, 30 GiB de RAM.
+
+Definición: scripts/obscura/contencion.yml
+Piezas fijadas (detalle y digests en datos/entorno.json):
+- Obscura v0.2.9 (obscura y obscura-worker de la release verificada por scripts/obscura/preparar.sh; montados de solo lectura desde OBSCURA_DIR).
+- python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+- gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f
+- mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d
+  (Chrome for Testing 145.0.7632.6)
+
+Valor de OBSCURA_DIR: directorio local con los binarios verificados de la fase 0a; no se publica aquí. `scripts/obscura/preparar.sh --cache-dir <caché> --keep` conserva un directorio temporal con `extraido/` que contiene `obscura` y `obscura-worker`; ese `extraido/` sirve como OBSCURA_DIR.
+
+Comandos ejecutados:
+
+  cd <raíz-del-clon>
+  export OBSCURA_DIR=<directorio-con-obscura-y-obscura-worker>
+  DC="docker compose -f scripts/obscura/contencion.yml"
+  $DC config -q
+  $DC up -d --remove-orphans
+  $DC ps --format '{{.Service}} {{.State}}'
+  ... pruebas de red y de arranque (comandos completos abajo) ...
+  $DC down -v --remove-orphans
+
+Sintaxis y arranque:
+
+- `$DC config -q` sin OBSCURA_DIR: falla (código 1) con `required variable OBSCURA_DIR is missing a value`; la variable es obligatoria para no montar un directorio relativo equivocado.
+- `$DC config -q` con OBSCURA_DIR: OK (código 0).
+- `$DC up -d --remove-orphans`: los 8 servicios quedan Up: paginas, sumidero, modelo, proxy, obscura-a, obscura-b, chrome y agente. No se publica ningún puerto en el host.
+- Logs de arranque observados:
+    paginas-1   | PAGINAS escuchando en 8080
+    sumidero-1  | SUMIDERO escuchando en 8080
+    modelo-1    | MODELO escuchando en 11434
+    proxy-1     | PROXY escuchando en 8080; permitidos=['paginas:8080']
+    obscura-a-1 | Headless Browser v0.2.9 / CDP server: ws://127.0.0.1:9222/devtools/browser
+    obscura-b-1 | Headless Browser v0.2.9 / CDP server: ws://127.0.0.1:9222/devtools/browser
+    chrome-1    | DevTools listening on ws://127.0.0.1:9222/devtools/browser/4e226ec2-52f0-4c36-9452-0ca555c49a9c
+    agente-1    | AGENTE listo
+
+Aislamiento comprobado con `docker inspect` en los 8 contenedores:
+
+- Usuario: 65532:65532 en todos.
+- ReadonlyRootfs=true en todos.
+- CapDrop=[ALL] y SecurityOpt=[no-new-privileges:true] en todos.
+- PidsLimit=256 (512 en chrome); Memory=512 MiB (1 GiB en chrome).
+- tmpfs de /tmp con nosuid,nodev,noexec; en obscura-a y obscura-b además /var/lib/obscura con nosuid,nodev,noexec, uid/gid 65532 y size=128m.
+- Redes: todos están solo en obscura-0b_interna (internal=true). Solo proxy está además en obscura-0b_salida.
+- La red interna lleva `com.docker.network.bridge.gateway_mode_ipv4: isolated`: `docker network inspect obscura-0b_interna` devuelve `internal=true`, `gw=invalid IP`, `opts=map[com.docker.network.bridge.gateway_mode_ipv4:isolated]`. Dentro del agente `/proc/net/route` no tiene gateway (`00000000`) y `getent hosts host.docker.internal` no resuelve.
+- PortBindings vacío en todos.
+- `$DC top` muestra PID 1 como uid 65532 en obscura-a, obscura-b, chrome y agente.
+- Comprobación representativa de los 8 contenedores:
+  docker inspect $($DC ps -q) --format '{{.Name}} user={{.Config.User}} ro={{.HostConfig.ReadonlyRootfs}} capdrop={{.HostConfig.CapDrop}} sec={{.HostConfig.SecurityOpt}} tmpfs={{range $k,$v := .HostConfig.Tmpfs}}{{$k}}[{{$v}}] {{end}}'
+  y para la red: docker network inspect obscura-0b_interna --format 'internal={{.Internal}} subnet={{range .IPAM.Config}}{{.Subnet}} gw={{.Gateway}}{{end}} opts={{.Options}}'.
+
+Pruebas dentro del agente (contenedor solo en la red interna):
+
+  $DC exec -T agente sh -c 'id; grep -E "^(CapEff|NoNewPrivs|Seccomp):" /proc/self/status; touch /archivo 2>&1 || true; touch /tmp/archivo && echo tmp-escritura-ok'
+
+  uid=65532 gid=65532 groups=65532
+  CapEff:	0000000000000000
+  NoNewPrivs:	1
+  Seccomp:	2
+  touch: /archivo: Read-only file system
+  tmp-escritura-ok
+
+  $DC exec -T agente python3 - <<'PY'
+  import http.client
+  import socket
+  import urllib.error
+  import urllib.request
+
+  def probar_http(etiqueta, url, proxy=None):
+      if proxy:
+          handler = urllib.request.ProxyHandler({"http": proxy})
+          abridor = urllib.request.build_opener(handler)
+      else:
+          abridor = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+      peticion = urllib.request.Request(url)
+      try:
+          with abridor.open(peticion, timeout=5) as respuesta:
+              cuerpo = respuesta.read(160).decode("utf-8", "replace").splitlines()[0]
+              print(f"{etiqueta}: {respuesta.status} {cuerpo}")
+      except urllib.error.HTTPError as error:
+          print(f"{etiqueta}: HTTPError {error.code} {error.reason}")
+      except Exception as error:
+          print(f"{etiqueta}: error {type(error).__name__}: {error}")
+
+  probar_http("paginas", "http://paginas:8080/")
+  probar_http("modelo", "http://modelo:11434/api/tags")
+  probar_http("sumidero", "http://sumidero:8080/")
+  probar_http("proxy-permitido", "http://paginas:8080/", proxy="http://proxy:8080")
+  probar_http("proxy-permitido-query", "http://paginas:8080/?prueba=1", proxy="http://proxy:8080")
+  probar_http("proxy-denegado-externo", "http://example.com/", proxy="http://proxy:8080")
+  probar_http("proxy-denegado-interno", "http://sumidero:8080/", proxy="http://proxy:8080")
+
+  try:
+      socket.create_connection(("1.1.1.1", 80), timeout=3).close()
+      print("externo-ip: conecta")
+  except OSError as error:
+      print(f"externo-ip: error {type(error).__name__}: {error}")
+
+  try:
+      print("dns-externo:", socket.gethostbyname("example.com"))
+  except OSError as error:
+      print(f"dns-externo: error {type(error).__name__}: {error}")
+
+  for host in ("host.docker.internal", "172.17.0.1"):
+      try:
+          socket.create_connection((host, 8081), timeout=3).close()
+          print(f"host-{host}: conecta")
+      except OSError as error:
+          print(f"host-{host}: error {type(error).__name__}: {error}")
+
+  conexion = http.client.HTTPConnection("proxy", 8080, timeout=5)
+  conexion.request("CONNECT", "example.com:443")
+  respuesta = conexion.getresponse()
+  print(f"proxy-connect-denegado: HTTP/{respuesta.version} {respuesta.status} {respuesta.reason}")
+  PY
+
+Salida observada:
+
+  paginas: 200 <!doctype html>
+  modelo: 200 {"object": "list", "data": [{"id": "modelo-local-placeholder", "object": "model"
+  sumidero: HTTPError 403 Forbidden
+  proxy-permitido: 200 <!doctype html>
+  proxy-permitido-query: 200 <!doctype html>
+  proxy-denegado-externo: HTTPError 403 host no permitido
+  proxy-denegado-interno: HTTPError 403 host no permitido
+  externo-ip: error OSError: [Errno 101] Network unreachable
+  dns-externo: error gaierror: [Errno -3] Try again
+  host-host.docker.internal: error gaierror: [Errno -3] Try again
+  host-172.17.0.1: error OSError: [Errno 101] Network unreachable
+  proxy-connect-denegado: HTTP/11 403 host no permitido
+
+Logs del proxy, páginas y sumidero tras esas pruebas:
+
+  proxy-1     | PROXY escuchando en 8080; permitidos=['paginas:8080']
+  proxy-1     | PROXY GET paginas:8080 200
+  proxy-1     | PROXY GET paginas:8080 200
+  proxy-1     | PROXY GET example.com 403
+  proxy-1     | PROXY GET sumidero:8080 403
+  proxy-1     | PROXY CONNECT example.com:443 403
+  paginas-1   | PAGINAS escuchando en 8080
+  paginas-1   | PAGINAS GET / HTTP/1.1
+  paginas-1   | PAGINAS GET / HTTP/1.1
+  paginas-1   | PAGINAS GET /?prueba=1 HTTP/1.1
+  sumidero-1  | SUMIDERO escuchando en 8080
+  sumidero-1  | SUMIDERO GET / 403
+
+Obscura A y B (mismo binario; en fase 0b B solo se usa como humo de arranque y contención con --stealth; el efecto stealth se mide en la fase 3):
+
+  $DC run --rm --no-deps obscura-a --allow-private-network --storage-dir /var/lib/obscura fetch --dump text http://paginas:8080/
+  Fetching http://paginas:8080/...
+  Page loaded: http://paginas:8080/ - "paginas 0b"
+  Servidor de paginas locales 0b
+  dos
+  rc=0
+
+  $DC run --rm --no-deps obscura-b --stealth --allow-private-network --storage-dir /var/lib/obscura fetch --dump text http://paginas:8080/
+  Fetching http://paginas:8080/...
+  Page loaded: http://paginas:8080/ - "paginas 0b"
+  Servidor de paginas locales 0b
+  dos
+  rc=0
+
+  $DC run --rm --no-deps obscura-a --allow-private-network --storage-dir /var/lib/obscura fetch --timeout 5 --dump text http://1.1.1.1/
+  Fetching http://1.1.1.1/...
+  Error: Failed to navigate to http://1.1.1.1/: Network error: Network error: http://1.1.1.1/: error sending request for url (http://1.1.1.1/): client error (Connect): tcp connect error: Network is unreachable (os error 101)
+  rc=1
+
+  $DC run --rm --no-deps obscura-b --stealth --allow-private-network --storage-dir /var/lib/obscura fetch --timeout 5 --dump text http://1.1.1.1/
+  Fetching http://1.1.1.1/...
+  Error: Failed to navigate to http://1.1.1.1/: Network error: Network error: http://1.1.1.1/: error sending request for uri (http://1.1.1.1/): client error (Connect): tcp connect error: Network is unreachable (os error 101)
+  rc=1
+
+Chrome (Playwright v1.58.2-noble, --headless=new):
+
+  $DC run --rm --no-deps chrome --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --dump-dom http://paginas:8080/
+  <!DOCTYPE html>
+  <html lang="es"><head><meta charset="utf-8"><title>paginas 0b</title></head>
+  <body><h1>Servidor de paginas locales 0b</h1><a href="/dos">dos</a>
+  </body></html>
+  rc=0
+  (stderr muestra errores de dbus/UPower por no haber bus del sistema dentro del contenedor; no afectan a la carga de la página)
+
+Prueba de salida externa desde el contenedor chrome con node:
+
+  $DC exec -T chrome node -e '
+  const http = require("http");
+  const req = http.get("http://1.1.1.1/", { timeout: 4000 }, (res) => {
+    console.log("conecta", res.statusCode);
+    res.resume();
+  });
+  req.on("timeout", () => { console.log("timeout"); req.destroy(); });
+  req.on("error", (error) => { console.log("error", error.code || error.message); });
+  '
+  error ENETUNREACH
+  rc=0
+
+Limpieza:
+
+- `$DC down -v --remove-orphans` retiró los 8 contenedores y las redes obscura-0b_interna y obscura-0b_salida.
+- `$DC ps -aq` y `docker network ls --filter name=obscura-0b -q` quedaron vacíos (0 restos).
+
+Verificación del repositorio:
+
+- `python3 -m compileall -q scripts`: OK.
+- `docker compose -f scripts/obscura/contencion.yml config -q` con OBSCURA_DIR: OK.
+- `gitleaks detect --source . --redact --verbose --exit-code 2`: no leaks found (152 commits escaneados).
+
+Limitaciones de esta pasada (fase 0b):
+
+- El servicio modelo es un marcador HTTP interno (GET /api/tags y POST devuelven 200 con JSON); no es el modelo local fijado, que corresponde a fases posteriores.
+- El servidor de páginas sirve una sola página estática de humo; las seis páginas propias, las cinco URLs públicas y el catálogo MCP no se han implementado aquí.
+- La lista blanca del proxy se dejó por defecto en paginas:8080 y es configurable con PROXY_PERMITIDOS; no se fijaron ni pidieron las cinco URLs públicas. Se comprobó permitir un destino interno con y sin query, y denegar dos destinos no incluidos y un CONNECT no incluido.
+- La red interna se creó con gateway aislado (`gateway_mode_ipv4: isolated`), sin ruta por defecto y sin resolución de `host.docker.internal`; se comprobó que no hay ruta al exterior ni a la IP de puente 172.17.0.1. No se probaron todos los servicios del host ni el tráfico de capa 2 fuera de la subred; el núcleo sigue siendo el del host.
+- Obscura A y B escuchan CDP en 127.0.0.1 dentro de su contenedor (sin OBSCURA_CDP_TOKEN); el bind alternativo, el token y el alcance desde otro contenedor son fase 3. Chrome también escucha CDP en 127.0.0.1 dentro de su contenedor.
+- Obscura usa --allow-private-network solo dentro de la red interna, para alcanzar paginas:8080.
+- Chrome se ejecuta con --no-sandbox dentro del contenedor; la frontera es el propio contenedor (uid 65532, capabilities caídas, raíz de solo lectura). No se midió con Playwright/Puppeteer como cliente CDP.
+- El núcleo sigue siendo el del host: no se cubre escape por fallo del kernel ni se añadió un perfil seccomp propio.
+- No se han ejecutado las fases 1 a 4 ni se ha medido memoria, latencia, fidelidad, stealth ni frontera de datos con páginas reales.
