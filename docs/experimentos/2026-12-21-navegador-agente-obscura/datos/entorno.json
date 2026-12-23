@@ -1,6 +1,6 @@
 {
   "fecha": "2026-12-23",
-  "fase": "0a",
+  "fase": "0b",
   "experimento": "2026-12-21-navegador-agente-obscura",
   "estado": "Diseño",
   "obscura": {
@@ -59,14 +59,38 @@
       "SHA256 del archivo coincide con el fijado en el script y con la línea correspondiente del archivo SHA256SUMS de la release; SHA256SUMS se descarga del tag v0.2.9 y se verifica con su propio tamaño y SHA256 fijados.",
       "LICENSE v0.2.9 descargado con tamaño y SHA256 fijados y cabecera Apache License 2.0.",
       "Contenido del tar: solo obscura y obscura-worker, ambos ejecutables; tamaños y SHA256 de ambos binarios extraídos verificados por el script.",
-      "No se ejecuta el binario en el host; la comprobación de versión en ejecución (obscura --version) queda para el contenedor de la fase 0b."
+      "No se ejecuta el binario en el host; la comprobación de versión en ejecución se hizo en el contenedor de la fase 0b (logs: Headless Browser v0.2.9)."
     ]
   },
+  "contencion": {
+    "fecha": "2026-12-23",
+    "definicion": "scripts/obscura/contencion.yml",
+    "evidencia": "docs/experimentos/2026-12-21-navegador-agente-obscura/datos/red.txt",
+    "motor": "Docker 29.1.3, Docker Compose 2.40.3",
+    "imagenes": {
+      "python": "python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+      "distroless": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+      "playwright": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d",
+      "chrome_version": "Chrome for Testing 145.0.7632.6"
+    },
+    "red": {
+      "interna": "internal=true, gateway_mode_ipv4=isolated, sin ruta por defecto ni resolucion de host.docker.internal",
+      "salida": "solo proxy; lista blanca por defecto paginas:8080",
+      "puertos_publicados": "ninguno"
+    },
+    "endurecimiento": "uid/gid 65532, read_only, cap_drop ALL, no-new-privileges, pids_limit, mem_limit y tmpfs /tmp; /var/lib/obscura tmpfs adicional en A y B",
+    "resultado": "8 servicios arrancan; A/B, Chrome y agente alcanzan paginas:8080; en las pruebas realizadas no hay salida a 1.1.1.1 ni al exterior, ni resolucion de host.docker.internal ni ruta a 172.17.0.1; limpieza sin restos",
+    "entorno": {
+      "so": "Ubuntu 26.04.1",
+      "kernel": "Linux 7.0.0-42-generic",
+      "nucleos": 20,
+      "ram_gib": 30
+    }
+  },
   "pendiente_fases_posteriores": [
-    "Verificacion de version en ejecucion dentro del contenedor (fase 0b).",
-    "Versiones o digests de Chrome/Chromium, Playwright/Puppeteer y modelo local.",
-    "Construccion o descarga de la imagen Docker y configuracion de red aislada.",
-    "Prueba de humo y resto de fases 1 a 4."
+    "Digest del modelo local fijado.",
+    "Seis paginas propias, cinco URLs publicas y catalogo MCP (fase 0c en adelante).",
+    "Prueba de humo A frente a C y resto de fases 1 a 4."
   ],
-  "nota": "Fase 0a: solo se fija la release oficial de Obscura y se revisa su Dockerfile. No se ha ejecutado el binario en el host ni se ha construido la imagen."
+  "nota": "Fase 0a: pin de la release oficial de Obscura y revision de su Dockerfile. Fase 0b: contencion y red aislada ejecutadas con evidencias en datos/red.txt; no se han ejecutado aun las fases 1 a 4."
 }
