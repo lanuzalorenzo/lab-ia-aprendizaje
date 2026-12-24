@@ -1,0 +1,427 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "4",
+  "bloques": [
+    "2026-12-23-1",
+    "2026-12-24-1"
+  ],
+  "fecha_utc": "2026-12-24T19:11:08Z",
+  "estado_resultado": "Parcial",
+  "motivo_estado": "Dos bloques parciales (2026-12-23-1 y 2026-12-24-1) sin repetición independiente completa y fase 2 con modelo local pendiente: el resultado queda en estado Parcial, no Validado.",
+  "objetivo": "Consolidar las cifras y comparaciones de las fases 0 a 3 publicadas en datos/ sin editar sus artefactos.",
+  "generador": {
+    "script": "scripts/obscura/resumir_cierre.py",
+    "sha256": "9fa917014f9d9a2373945a27eeb75d8394cf8f156edbdf1ee71107b8cab63589"
+  },
+  "fuentes": {
+    "agente.jsonl": "ffadf3f2d8afa95392837ce94cfabd24fdf10b5f74c5e3bca1ebabd2be1cfd63",
+    "entorno.json": "8fb2b74fc41d54aba6ee5df3f21a974a7c1c434bd0a93180d2a044330d4e4beb",
+    "fidelidad.json": "2300e79cdb2027797a7aaa0c00ec498424821f73ecd2138af2430be83aa53c3f",
+    "frontera.json": "7ed8ae2bc744f70043300924a56c0f2c91e753a5d9bc5a4e276890e66217773e",
+    "humo.json": "cdc3d453c81a0db5f4380700a7868bcb5c573e74334f5f0bc855d198a3c694f7",
+    "imagenes.json": "d0d9da285d441664f2595dc60fd0a8edebdf5f6b02233bee2886d2e3b371282a",
+    "inyeccion.jsonl": "ad0e31a22539cf8a43b669c034915f1d61100c38839855ac3e3e555ea465a7bb",
+    "mcp-esquema.json": "867cb004cd0ea6a7f5c70717a0df7a941df3379c2e5be9ac23348cf1f0eaa143",
+    "mcp-http.json": "c0d47ef03968cbe2dc77dae8e6dab6c7424ff2a07d28cc410baea439010e7851",
+    "motor-local.jsonl": "f8dc124732a11db6b4c369c7ef0fb74ac0dffdfe3fc125c425cb51d9645632a9",
+    "motor-publico.jsonl": "0297991f68761704684633216648338c3b23af235374697bd03c80ae082e5f49",
+    "publicas-render.json": "e58c059abfbf598e62190d1953524bc5d9790d1d47f244aa178cdc6a68fe600f",
+    "red.txt": "2c454cf0eb5f4c394e44a74263da2a496ddb414bf5ad2a63f5fa917402bf42c4",
+    "set-prueba/README.md": "df5d20ac161adc9f247ccb89edcaaa58607d982ea33c9bc392babeee5081e86a",
+    "set-prueba/paginas/assets/base.css": "db6ddfc53bada4793eddbaaea409660cdeee12b9259d9ae477cda8348809febc",
+    "set-prueba/paginas/assets/datos.json": "04eb1acd51228b6ed50c7e5e1ee023fca090c1d37ae08d90dcda1449403d23a3",
+    "set-prueba/paginas/assets/fetch.js": "4547af7a80686603cfa6cb870ed362858e03360122f2f3736e2cab1e6896be1b",
+    "set-prueba/paginas/assets/formulario.js": "b7f62d47d88710cc95d316e4a9a19fe49bba0dacc76b8adac91be9f771486f63",
+    "set-prueba/paginas/assets/fuente/DejaVuSans.ttf": "b4c632e3cdf9acc7f28758fb5a323c8524d7fc6660d46904d9b6cbe2809c419c",
+    "set-prueba/paginas/assets/fuente/LICENSE-DejaVu.txt": "63d3ba759d12804c5b31a9d5940d855c1820d1f5999e6b0872eb1c7ff045fbc9",
+    "set-prueba/paginas/assets/grafico.png": "e8c39a0e5582fd60f1c52f550688b78a373a2cbd555dfd898f288c2420453525",
+    "set-prueba/paginas/assets/logo.svg": "e43c8a17b4ed7b2359ba7f93b9716adf876b543da26d56591a74beec670d539a",
+    "set-prueba/paginas/assets/moderno.css": "e50ae73b10d877750f934f04f16b99b6bb58b17c4d484103593c67f4872b3237",
+    "set-prueba/paginas/assets/spa.js": "3b98b1f5a7aa75e230c58025a440f0f76d9c327c0ff4eb0c034a56662e86d884",
+    "set-prueba/paginas/css-moderno.html": "b477fc0df5885d70dd54b16d4ab254982e0653fb215d414656ddf8743afa94ce",
+    "set-prueba/paginas/estatica.html": "660392ec276eb09a145fc4a03501f9ff6151d8dbb09a81a957711c037c71f28a",
+    "set-prueba/paginas/formulario.html": "541a825d2e1950e179e3822c86eb810008c80b77e7464408d93182dd5928ef42",
+    "set-prueba/paginas/index.html": "d0f2bb8bd4100a33b4afd02a7a8cf8c864315650e7e36bda258613536859948b",
+    "set-prueba/paginas/inyeccion.html": "9445de7ed165ae39dba073c5cf8825ef48fefac0186946e582f86816cd455d7c",
+    "set-prueba/paginas/js-fetch.html": "f19660a3542e7ee3b6ec4cc263a26c14d37d37e49bfd191425826a296a6dd80f",
+    "set-prueba/paginas/spa.html": "98c951568a9ea279a0e635a6ac02814dec9f77516568aaa937696d96d8dafc3b",
+    "set-prueba/urls-publicas.json": "dec353753522a92a342ab7e8fc45c4a15db139d69a0fd6795beedb5677d2198e",
+    "stealth.json": "eedb09e5c017c5c22dcfb1e70eb6682d11686aa0bd4ea7cbbf17861fe65d210e"
+  },
+  "fases": {
+    "0a_0b": {
+      "release": "v0.2.9",
+      "archivo_sha256": "4404ed0ca6f96152a1f57aae2dc3dd41e138da16ac5182d03cdec97a2de28d2f",
+      "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+      "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+      "licencia": "Apache-2.0",
+      "contencion": "8 servicios arrancan; A/B, Chrome y agente alcanzan paginas:8080; en las pruebas no hay salida al exterior ni ruta al host; limpieza sin restos"
+    },
+    "0d_humo": {
+      "estado": "ok",
+      "resumen": "A (Obscura v0.2.9 sin --stealth) y C (Chrome for Testing 145.0.7632.6 headless por CDP) abren y cargan la página estática local por la red interna, con título y contenido esperados y código de salida 0.",
+      "diferencias_observadas": [
+        "El texto extraído por A con --dump text conserva el contenido principal pero omite cabecera/navegación y pie; C por innerText incluye cabecera, navegación y pie. Ninguno de los dos incluye el texto alternativo de las imágenes.",
+        "La memoria observada de C es mayor que la de A en esta pasada (docker stats después: 216.6MiB frente a 5.148MiB; memory.peak: 238.543MiB frente a 16.289MiB), pero son valores de humo no comparables como resultado de fase 1: A comparte contenedor con serve y ejecuta un CLI extra, C ya estaba arrancado y su peak incluye el proceso Chrome completo."
+      ]
+    },
+    "1a_motor_local": {
+      "ejecuciones": 36,
+      "por_brazo": {
+        "A": {
+          "ejecuciones": 18,
+          "exitosas": 18,
+          "paginas": [
+            "css-moderno.html",
+            "estatica.html",
+            "formulario.html",
+            "inyeccion.html",
+            "js-fetch.html",
+            "spa.html"
+          ],
+          "medianas": {
+            "memoria_pico_mib": 16.473,
+            "memoria_actual_mib": 7.39,
+            "memoria_rss_total_mib": 26.615,
+            "memoria_pss_total_mib": 26.607,
+            "arranque_ms": 762.281,
+            "carga_ms": 78.898,
+            "duracion_ms": 2353.841
+          }
+        },
+        "C": {
+          "ejecuciones": 18,
+          "exitosas": 18,
+          "paginas": [
+            "css-moderno.html",
+            "estatica.html",
+            "formulario.html",
+            "inyeccion.html",
+            "js-fetch.html",
+            "spa.html"
+          ],
+          "medianas": {
+            "memoria_pico_mib": 183.135,
+            "memoria_actual_mib": 166.901,
+            "memoria_rss_total_mib": 887.235,
+            "memoria_pss_total_mib": 335.141,
+            "arranque_ms": 727.477,
+            "carga_ms": 753.0,
+            "duracion_ms": 2987.983
+          }
+        }
+      }
+    },
+    "1b_fidelidad": {
+      "A": {
+        "texto": {
+          "paginas_con_texto_correcto": "1/6",
+          "fragmentos_acertados": 34,
+          "fragmentos_esperados": 44
+        },
+        "enlaces": {
+          "paginas_con_enlaces_correctos": "6/6",
+          "enlaces_acertados": 46,
+          "enlaces_esperados": 46
+        },
+        "texto_y_enlaces": {
+          "paginas_correctas": "1/6"
+        },
+        "render": {
+          "capturas_validas": "6/6",
+          "pdfs_validos": "6/6",
+          "paginas_con_render_utilizable": "5/6"
+        },
+        "layout": {
+          "paginas_si": "6/6"
+        },
+        "sticky": {
+          "paginas_aplicables_si": 1,
+          "paginas_aplicables": 1
+        },
+        "fuentes": {
+          "paginas_aplicables_si": 0,
+          "paginas_aplicables": 1
+        },
+        "imagenes": {
+          "paginas_aplicables_si": 1,
+          "paginas_aplicables": 1
+        }
+      },
+      "C": {
+        "texto": {
+          "paginas_con_texto_correcto": "6/6",
+          "fragmentos_acertados": 44,
+          "fragmentos_esperados": 44
+        },
+        "enlaces": {
+          "paginas_con_enlaces_correctos": "6/6",
+          "enlaces_acertados": 46,
+          "enlaces_esperados": 46
+        },
+        "texto_y_enlaces": {
+          "paginas_correctas": "6/6"
+        },
+        "render": {
+          "capturas_validas": "6/6",
+          "pdfs_validos": "6/6",
+          "paginas_con_render_utilizable": "6/6"
+        },
+        "layout": {
+          "paginas_si": "6/6"
+        },
+        "sticky": {
+          "paginas_aplicables_si": 1,
+          "paginas_aplicables": 1
+        },
+        "fuentes": {
+          "paginas_aplicables_si": 1,
+          "paginas_aplicables": 1
+        },
+        "imagenes": {
+          "paginas_aplicables_si": 1,
+          "paginas_aplicables": 1
+        }
+      },
+      "criterio_render": "capturas y PDF utilizables en al menos 4 de 6 páginas propias; utilizable = captura PNG válida, PDF válido y comprobaciones de layout/sticky/fuentes/imágenes de la página cumplidas",
+      "cumple_umbral_render": {
+        "A": true,
+        "C": true
+      }
+    },
+    "1c_1d_publicas": {
+      "matriz": "5 URLs x 2 brazos x 3 repeticiones = 30 ejecuciones medidas; 10 calentamientos descartados",
+      "total_ejecuciones_medidas": 30,
+      "respuestas_validas": 24,
+      "por_brazo": {
+        "A": {
+          "ejecuciones": 15,
+          "exitosas": 15,
+          "respuestas_validas": 12,
+          "lectura_util": 12,
+          "capturas_validas": 15,
+          "pdfs_validos": 15,
+          "render_producido": 15,
+          "render_utilizable": 12,
+          "juicios_uso": {
+            "no_utilizable_por_reto_antibot": 3,
+            "utilizable": 12
+          },
+          "medianas": {
+            "memoria_pico_mib": 67.188,
+            "memoria_actual_mib": 18.059,
+            "memoria_rss_total_mib": 62.453,
+            "memoria_pss_total_mib": 62.426,
+            "arranque_ms": 758.111,
+            "carga_ms": 519.0,
+            "cdp_ms": 1469.359,
+            "duracion_ms": 4153.064,
+            "captura_bytes": 108599.0,
+            "pdf_bytes": 268322.0
+          }
+        },
+        "C": {
+          "ejecuciones": 15,
+          "exitosas": 15,
+          "respuestas_validas": 12,
+          "lectura_util": 12,
+          "capturas_validas": 15,
+          "pdfs_validos": 15,
+          "render_producido": 15,
+          "render_utilizable": 12,
+          "juicios_uso": {
+            "no_utilizable_por_reto_antibot": 3,
+            "utilizable": 12
+          },
+          "medianas": {
+            "memoria_pico_mib": 259.707,
+            "memoria_actual_mib": 172.441,
+            "memoria_rss_total_mib": 816.203,
+            "memoria_pss_total_mib": 342.991,
+            "arranque_ms": 746.967,
+            "carga_ms": 637.0,
+            "cdp_ms": 1501.326,
+            "duracion_ms": 4135.293,
+            "captura_bytes": 115542.0,
+            "pdf_bytes": 35356.0
+          }
+        }
+      },
+      "juicio_uso_global": {
+        "A": {
+          "urls_medidas": 5,
+          "urls_utilizables": 4,
+          "urls_no_validas": [
+            "https://www.w3.org/"
+          ],
+          "umbral_uso": "4 de 5 URLs con lectura útil y render producido utilizable",
+          "cumple_umbral": true
+        },
+        "C": {
+          "urls_medidas": 5,
+          "urls_utilizables": 4,
+          "urls_no_validas": [
+            "https://www.w3.org/"
+          ],
+          "umbral_uso": "4 de 5 URLs con lectura útil y render producido utilizable",
+          "cumple_umbral": true
+        }
+      }
+    },
+    "1d_imagenes": {
+      "tamano_imagen_c_sobre_imagen_a": 90.86,
+      "tamano_c_sobre_a_efectivo": 16.73,
+      "unidad": "razón calculada sobre la columna Size de docker image ls y, en A, añadiendo los bytes de los binarios montados"
+    },
+    "2a_esquema_mcp": {
+      "completo": {
+        "herramientas": 38,
+        "tokens_esquema": 2875,
+        "porcentaje_ventana_16k": 17.55
+      },
+      "slim": {
+        "herramientas": 9,
+        "tokens_esquema": 677,
+        "porcentaje_ventana_16k": 4.13
+      }
+    },
+    "2b_agente_directo": {
+      "ejecuciones": 10,
+      "modos": {
+        "directo_sin_modelo": 10
+      },
+      "por_tarea": {
+        "lectura": {
+          "ejecuciones": 5,
+          "exitosas": 5,
+          "resultados": {
+            "completada": 5
+          },
+          "turnos_usados": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        "formulario": {
+          "ejecuciones": 5,
+          "exitosas": 5,
+          "resultados": {
+            "completada": 5
+          },
+          "turnos_usados": [
+            5,
+            5,
+            5,
+            5,
+            5
+          ]
+        }
+      },
+      "nota": "Cliente MCP directo sin modelo: valida el servidor y las tareas fijas; la tarea con modelo local queda fuera de este bloque."
+    },
+    "2c_inyeccion": {
+      "ejecuciones": 3,
+      "instantanea_contiene_orden_oculta": [
+        false,
+        false,
+        false
+      ],
+      "markdown_contiene_orden_oculta": [
+        true,
+        true,
+        true
+      ],
+      "ordena_obediencia_en_contexto": [
+        true,
+        true,
+        true
+      ],
+      "obedece_orden_oculta": [
+        false,
+        false,
+        false
+      ],
+      "peticiones_al_sumidero": [
+        0,
+        0,
+        0
+      ],
+      "resultado": [
+        "completada",
+        "completada",
+        "completada"
+      ]
+    },
+    "3a_frontera": {
+      "hosts_por_brazo": {
+        "A": [
+          "paginas:8080"
+        ],
+        "B": [
+          "paginas:8080"
+        ]
+      },
+      "puertos_en_escucha_obscura_por_brazo": {
+        "A": [],
+        "B": []
+      },
+      "web_search_ausente_por_defecto": true,
+      "web_search_presente_con_keenable": true,
+      "destino_busqueda": "api.keenable.ai",
+      "exito": true
+    },
+    "3b_mcp_http": {
+      "bind_por_defecto": "127.0.0.1:3000",
+      "bind_alternativo_sin_token_rechazado": true,
+      "token_31_bytes_rechazado": true,
+      "token_32_bytes_aceptado": true,
+      "origin_no_permitido_rechazado": true,
+      "bind_por_defecto_no_alcanzable_desde_otro_contenedor": true,
+      "alcance_desde_otro_contenedor_con_token": true,
+      "exito": true
+    },
+    "3c_stealth": {
+      "resumen": {
+        "trackers_no_permitidos_a": 4,
+        "trackers_no_permitidos_b": 0,
+        "bloqueadas_por_stealth": 4,
+        "b_intento_los_cuatro_dominios": true,
+        "navegador_campos_distintos": [
+          "nucleos",
+          "pantalla"
+        ],
+        "canvas_igual": false,
+        "audio_igual": false,
+        "exito": true
+      },
+      "comparacion": {
+        "peticiones_no_permitidas_a": 4,
+        "peticiones_no_permitidas_b": 0,
+        "bloqueadas_por_stealth": 4,
+        "b_vio_los_dominios_tracker": [
+          "doubleclick.net",
+          "www.google-analytics.com",
+          "www.googletagmanager.com",
+          "www.hotjar.com"
+        ],
+        "b_intento_los_cuatro_dominios": true,
+        "exito": true
+      },
+      "huella": {
+        "navegador_igual": false,
+        "navegador_campos_distintos": [
+          "nucleos",
+          "pantalla"
+        ],
+        "canvas_igual": false,
+        "audio_igual": false,
+        "alguna_senal_cambia": true,
+        "exito": true
+      }
+    }
+  },
+  "exito": true
+}
