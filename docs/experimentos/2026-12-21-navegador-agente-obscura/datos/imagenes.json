@@ -1,0 +1,75 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "1d",
+  "fecha_utc": "2026-12-24T08:24:34Z",
+  "bloque": "2026-12-24-1",
+  "estado": "Parcial",
+  "motivo_estado": "Un solo bloque de mediciones (bloque 2026-12-24-1): según el protocolo, el resultado queda en estado Parcial, no Validado. No hay un segundo bloque independiente que permita declarar reproducibilidad.",
+  "objetivo": "Medir el tamaño de las imágenes de contenedor fijadas de los brazos A y C y dejar constancia de los binarios montados en A.",
+  "instrumento": "docker image ls (columna Size) y docker image inspect (Size) sobre las imágenes fijadas por digest, más stat y SHA256 de los binarios verificados de Obscura.",
+  "brazos": {
+    "A": {
+      "motor": "Obscura v0.2.9 sin --stealth",
+      "version": "obscura 0.2.9",
+      "imagen_base": {
+        "referencia_fijada": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+        "repositorio_tag": "gcr.io/distroless/cc-debian12:nonroot",
+        "id": "sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+        "digest_verificado": "gcr.io/distroless/cc-debian12@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+        "size_docker_image_ls": "37.2MB",
+        "size_docker_image_ls_bytes_aprox": 37200000,
+        "size_docker_image_inspect_bytes": 9193214
+      },
+      "binarios_montados": {
+        "obscura": {
+          "bytes": 84999256,
+          "mib": 81.062,
+          "sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f"
+        },
+        "obscura-worker": {
+          "bytes": 79838288,
+          "mib": 76.14,
+          "sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc"
+        }
+      },
+      "binarios_total_bytes": 164837544,
+      "binarios_total_mib": 157.201,
+      "tamano_efectivo_bytes_aprox": 202037544,
+      "tamano_efectivo_mib_aprox": 192.678,
+      "nota": "La imagen base distroless no contiene los binarios de Obscura; se montan desde el host en /opt/obscura:ro. El tamaño efectivo suma imagen base y binarios montados."
+    },
+    "C": {
+      "motor": "Chrome headless de control (imagen Playwright v1.58.2-noble)",
+      "version": "Google Chrome for Testing 145.0.7632.6",
+      "imagen_base": {
+        "referencia_fijada": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d",
+        "repositorio_tag": "mcr.microsoft.com/playwright:v1.58.2-noble",
+        "id": "sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d",
+        "digest_verificado": "mcr.microsoft.com/playwright@sha256:6446946a1d9fd62d9ae501312a2d76a43ee688542b21622056a372959b65d63d",
+        "size_docker_image_ls": "3.38GB",
+        "size_docker_image_ls_bytes_aprox": 3380000000,
+        "size_docker_image_inspect_bytes": 906244896
+      },
+      "binarios_total_bytes": 0,
+      "binarios_total_mib": 0.0,
+      "tamano_efectivo_bytes_aprox": 3380000000,
+      "tamano_efectivo_mib_aprox": 3223.419,
+      "nota": "La imagen de Playwright incluye Chrome y Node; no se montan binarios adicionales."
+    }
+  },
+  "comparativa": {
+    "tamano_imagen_c_sobre_imagen_a": 90.86,
+    "tamano_c_sobre_a_efectivo": 16.73,
+    "unidad": "razón calculada sobre la columna Size de docker image ls y, en A, añadiendo los bytes de los binarios montados"
+  },
+  "limites": [
+    "La columna Size de docker image ls y el campo Size de docker image inspect no coinciden en la misma instalación; se registran ambos valores sin mezclarlos en el cálculo de la razón.",
+    "El tamaño de la imagen no varía con las repeticiones; es una lectura única del entorno fijado.",
+    "El tamaño efectivo de A suma una imagen base y binarios montados fuera de la imagen; no representa una imagen construida que los empaquete.",
+    "Un solo bloque de mediciones (bloque 2026-12-24-1): según el protocolo, el resultado queda en estado Parcial, no Validado. No hay un segundo bloque independiente que permita declarar reproducibilidad."
+  ],
+  "reproducibilidad": {
+    "comando": "OBSCURA_DIR=<directorio-con-binarios-verificados> python3 scripts/obscura/medir_publico_resto.py",
+    "solo_resumen": "python3 scripts/obscura/medir_publico_resto.py --solo-resumen"
+  }
+}
