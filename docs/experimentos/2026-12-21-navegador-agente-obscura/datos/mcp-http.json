@@ -1,0 +1,200 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "3b",
+  "bloque": "2026-12-24-1",
+  "estado_resultado": "Parcial",
+  "motivo_estado": "Medición de un solo bloque (2026-12-24-1): valida las reglas de bind, token y Origin del MCP HTTP en red aislada, sin probar clientes MCP completos ni un modelo local.",
+  "fecha_utc": "2026-12-24T18:42:14Z",
+  "objetivo": "Comprobar en red aislada el bind por defecto del MCP HTTP, el rechazo de bind alternativo sin token o con token corto, la aceptación con token de 32 bytes, el rechazo de Origin no permitido y el alcance desde otro contenedor.",
+  "cliente": {
+    "script": "scripts/obscura/medir_mcp_http.py",
+    "sha256": "519550752b71e59d7b4368ba8f2d6b8d051d3723defa255f29e533ff78bb67bb",
+    "modulo_mcp": {
+      "script": "scripts/obscura/agente_mcp.py",
+      "sha256": "35fea544b6aa7f0db9dc1612c3313c251f68fad2f44d0865adcaea51cf8ada1a"
+    },
+    "modulo_frontera": {
+      "script": "scripts/obscura/medir_frontera.py",
+      "sha256": "902019d8b2b0ec09a79abf235af715061dee5cab6a770118340f9860e5841ec4"
+    }
+  },
+  "obscura": {
+    "release": "v0.2.9",
+    "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+    "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+    "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+    "transporte": "http",
+    "imagen_sonda": "python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+    "contencion": "red interna aislada con gateway_mode_ipv4=isolated, sin salida a Internet ni al host; contenedores read-only, cap-drop ALL, no-new-privileges, uid/gid 65532 y tmpfs; servidor MCP y sonda en contenedores separados"
+  },
+  "red": {
+    "nombre": "red interna aislada con gateway aislado",
+    "internal": true,
+    "gateway_mode_ipv4": "isolated"
+  },
+  "pruebas": {
+    "bind_por_defecto": {
+      "comando": [
+        "obscura",
+        "mcp",
+        "--http",
+        "--allow-private-network"
+      ],
+      "host_solicitado": null,
+      "variables_entorno": {},
+      "aceptado": true,
+      "estado": "running",
+      "codigo_salida": 0,
+      "puertos_en_escucha_obscura": [
+        {
+          "protocolo": "tcp",
+          "direccion": "127.0.0.1",
+          "puerto": 3000,
+          "estado": "LISTEN",
+          "uid": 65532,
+          "pertenece_a_obscura": true
+        }
+      ],
+      "logs": "",
+      "alcance_desde_otro_contenedor": {
+        "alcanzable": false,
+        "http": null,
+        "error_tipo": "URLError",
+        "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+      },
+      "exito": true,
+      "error": null
+    },
+    "bind_alternativo_sin_token": {
+      "descripcion": "bind a 0.0.0.0 sin token",
+      "comando": [
+        "obscura",
+        "mcp",
+        "--http",
+        "--allow-private-network",
+        "--host",
+        "0.0.0.0"
+      ],
+      "host_solicitado": "0.0.0.0",
+      "variables_entorno": {},
+      "token_bytes": 0,
+      "aceptado": false,
+      "estado": "exited",
+      "codigo_salida": 1,
+      "logs": "Error: refusing to expose MCP without authentication; set OBSCURA_MCP_TOKEN to at least 32 bytes",
+      "fragmento_esperado": "without authentication",
+      "exito": true,
+      "error": null
+    },
+    "token_corto_rechazado": {
+      "descripcion": "bind a 0.0.0.0 con token de 31 bytes",
+      "comando": [
+        "obscura",
+        "mcp",
+        "--http",
+        "--allow-private-network",
+        "--host",
+        "0.0.0.0"
+      ],
+      "host_solicitado": "0.0.0.0",
+      "variables_entorno": {
+        "OBSCURA_MCP_TOKEN": "<token sintético de 31 bytes>"
+      },
+      "token_bytes": 31,
+      "aceptado": false,
+      "estado": "exited",
+      "codigo_salida": 1,
+      "logs": "Error: OBSCURA_MCP_TOKEN must be at least 32 bytes",
+      "fragmento_esperado": "at least 32 bytes",
+      "exito": true,
+      "error": null
+    },
+    "bind_alternativo_con_token": {
+      "comando": [
+        "obscura",
+        "mcp",
+        "--http",
+        "--allow-private-network",
+        "--host",
+        "0.0.0.0"
+      ],
+      "host_solicitado": "0.0.0.0",
+      "variables_entorno": {
+        "OBSCURA_MCP_TOKEN": "<token sintético de 32 bytes>",
+        "OBSCURA_MCP_ALLOWED_ORIGINS": "http://origen-permitido.example"
+      },
+      "token_bytes": 32,
+      "aceptado": true,
+      "estado": "running",
+      "codigo_salida": 0,
+      "puertos_en_escucha_obscura": [
+        {
+          "protocolo": "tcp",
+          "direccion": "0.0.0.0",
+          "puerto": 3000,
+          "estado": "LISTEN",
+          "uid": 65532,
+          "pertenece_a_obscura": true
+        }
+      ],
+      "logs": "",
+      "sondas": {
+        "sin_origin": {
+          "http": 200,
+          "error_tipo": null,
+          "error": null,
+          "cuerpo": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"obscura-mcp\",\"version\":\"0.2.9\"}}}"
+        },
+        "origin_no_permitido": {
+          "http": 403,
+          "error_tipo": null,
+          "error": null,
+          "cuerpo": "{\"error\":\"origin not allowed\"}"
+        },
+        "origin_permitido": {
+          "http": 200,
+          "error_tipo": null,
+          "error": null,
+          "cuerpo": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"obscura-mcp\",\"version\":\"0.2.9\"}}}",
+          "access_control_allow_origin": "http://origen-permitido.example"
+        },
+        "sin_token": {
+          "http": 401,
+          "error_tipo": null,
+          "error": null,
+          "cuerpo": "{\"error\":\"authentication required\"}"
+        }
+      },
+      "servidor": "obscura-mcp",
+      "origin_denegado": {
+        "origin": "http://origen-no-permitido.example",
+        "rechazado": true,
+        "http": 403
+      },
+      "origin_permitido": {
+        "origin": "http://origen-permitido.example",
+        "aceptado": true,
+        "http": 200,
+        "access_control_allow_origin": "http://origen-permitido.example"
+      },
+      "alcance_desde_otro_contenedor": {
+        "alcanzable": true,
+        "http": 200
+      },
+      "exito": true,
+      "error": null,
+      "sin_token_http": 401
+    }
+  },
+  "resumen": {
+    "bind_por_defecto": "127.0.0.1:3000",
+    "bind_alternativo_sin_token_rechazado": true,
+    "token_31_bytes_rechazado": true,
+    "token_32_bytes_aceptado": true,
+    "origin_no_permitido_rechazado": true,
+    "bind_por_defecto_no_alcanzable_desde_otro_contenedor": true,
+    "alcance_desde_otro_contenedor_con_token": true,
+    "exito": true
+  },
+  "exito": true
+}
