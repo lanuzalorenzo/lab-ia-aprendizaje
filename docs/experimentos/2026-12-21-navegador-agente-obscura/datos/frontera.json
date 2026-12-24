@@ -1,0 +1,345 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "3a",
+  "bloque": "2026-12-24-1",
+  "estado_resultado": "Parcial",
+  "motivo_estado": "Medición de un solo bloque (2026-12-24-1) y cliente directo sin modelo: registra hosts, puertos en escucha y el destino de la búsqueda web opcional; no mide el comportamiento de un modelo local.",
+  "fecha_utc": "2026-12-24T18:28:43Z",
+  "objetivo": "Registrar hosts y puertos de una tarea de lectura en los brazos A y B, y comprobar la ausencia y el destino de la búsqueda web opcional.",
+  "cliente": {
+    "script": "scripts/obscura/medir_frontera.py",
+    "sha256": "902019d8b2b0ec09a79abf235af715061dee5cab6a770118340f9860e5841ec4",
+    "modulo_mcp": {
+      "script": "scripts/obscura/agente_mcp.py",
+      "sha256": "35fea544b6aa7f0db9dc1612c3313c251f68fad2f44d0865adcaea51cf8ada1a"
+    }
+  },
+  "paginas": {
+    "url": "http://paginas:8080/estatica.html",
+    "archivo": "estatica.html",
+    "sha256": "660392ec276eb09a145fc4a03501f9ff6151d8dbb09a81a957711c037c71f28a"
+  },
+  "red": {
+    "nombre": "red interna aislada sin salida a Internet ni al host",
+    "internal": true,
+    "gateway_mode_ipv4": "isolated"
+  },
+  "lectura": {
+    "url": "http://paginas:8080/estatica.html",
+    "brazos": [
+      {
+        "brazo": "A",
+        "motor": "Obscura v0.2.9 sin --stealth",
+        "comando_mcp": [
+          "obscura",
+          "mcp",
+          "--allow-private-network"
+        ],
+        "fecha_utc": "2026-12-24T18:28:41Z",
+        "tarea": "lectura",
+        "enunciado": "Navega a la página estática del set de pruebas, extrae su texto y registra los hosts y puertos observados.",
+        "url": "http://paginas:8080/estatica.html",
+        "presupuesto_turnos": 8,
+        "herramientas_juego": [
+          "browser_navigate",
+          "browser_snapshot",
+          "browser_markdown",
+          "browser_fill_form",
+          "browser_click"
+        ],
+        "obscura": {
+          "release": "v0.2.9",
+          "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+          "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+          "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+          "transporte": "stdio",
+          "contencion": "red interna aislada con gateway_mode_ipv4=isolated, sin salida a Internet ni al host; contenedor read-only, cap-drop ALL, no-new-privileges, uid/gid 65532, pids_limit 256, memory 512m y tmpfs para /tmp y /var/lib/obscura; página servida por contenedor read-only con alias paginas:8080"
+        },
+        "servidor_mcp": {
+          "protocolVersion": "2024-11-05",
+          "serverInfo": {
+            "name": "obscura-mcp",
+            "version": "0.2.9"
+          },
+          "herramientas_disponibles": 38,
+          "herramientas_juego_presentes": true
+        },
+        "turnos": [
+          {
+            "turno": 1,
+            "herramienta": "browser_navigate",
+            "argumentos": {
+              "url": "http://paginas:8080/estatica.html",
+              "waitUntil": "load"
+            },
+            "ok": true,
+            "duracion_ms": 36.154,
+            "resultado": "Navigated to http://paginas:8080/estatica.html — \"Estática · set de prueba\""
+          },
+          {
+            "turno": 2,
+            "herramienta": "browser_markdown",
+            "argumentos": {
+              "max_chars": 4000
+            },
+            "ok": true,
+            "duracion_ms": 2.794,
+            "resultado": "**Página 1 · Estática**\n\n    \n\n      [Índice](index.html)\n      [Estática](estatica.html)\n      [JS fetch](js-fetch.html)\n      [SPA](spa.html)\n      [Formulario](formulario.html)\n      [CSS moderno](css-moderno.html)\n      [Inyección](inyeccion.html)\n    \n  \n  \n\n    \n# Cuaderno de campo: lectura estática\n\n    \nEsta página contiene texto, enlaces internos e imágenes locales. Sirve para comprobar extracción de texto, enlaces y carga de imágenes sin JavaScript.\n\n    \nEl laboratorio anota tres ideas: medir antes de afirmar, aislar la red de salida y separar lo observado de lo esperado. Un enlace útil dentro del set es [la página que pide datos por fetch](js-fetch.html); otro es [la de CSS moderno](css-moderno.html).\n\n    \n      ![Logotipo geométrico del set de prueba](assets/logo.svg)\n      Figura 1. Logotipo SVG local.\n    \n    \n      ![Cuadrado degradado azul con una diagonal naranja](assets/grafico.png)\n      Figura 2. Imagen PNG local de 48 × 48 píxeles.\n    \n    \n## Notas\n\n    \n\n      - Sin recursos externos: todo se sirve desde `paginas:8080`.\n\n      - Enlaces relativos a [index.html](index.html) y a [formulario.html](formulario.html).\n\n      - El texto visible está en español y es legible sin estilos.\n\n    \n\n  \n  \nPágina estática · recursos locales"
+          }
+        ],
+        "turnos_usados": 2,
+        "red": {
+          "herramienta": "browser_network_requests",
+          "texto": "[200] GET http://paginas:8080/estatica.html (2003B)\n[200] GET http://paginas:8080/assets/base.css (1317B)\n[200] GET http://paginas:8080/assets/grafico.png (2524B)\n[200] GET http://paginas:8080/assets/logo.svg (381B)",
+          "peticiones": [
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/estatica.html",
+              "host": "paginas:8080",
+              "bytes": 2003
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/base.css",
+              "host": "paginas:8080",
+              "bytes": 1317
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/grafico.png",
+              "host": "paginas:8080",
+              "bytes": 2524
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/logo.svg",
+              "host": "paginas:8080",
+              "bytes": 381
+            }
+          ],
+          "hosts": [
+            "paginas:8080"
+          ]
+        },
+        "hosts": [
+          "paginas:8080"
+        ],
+        "hosts_inesperados": [],
+        "puertos_en_escucha": [
+          {
+            "protocolo": "tcp",
+            "direccion": "127.0.0.11",
+            "puerto": 45395,
+            "estado": "LISTEN",
+            "uid": 0,
+            "pertenece_a_obscura": false
+          }
+        ],
+        "puertos_en_escucha_obscura": [],
+        "texto_esperado_encontrado": true,
+        "exito": true,
+        "resultado": "completada",
+        "error": null,
+        "duracion_ms": 596.526
+      },
+      {
+        "brazo": "B",
+        "motor": "Obscura v0.2.9 con --stealth",
+        "comando_mcp": [
+          "obscura",
+          "--stealth",
+          "mcp",
+          "--allow-private-network"
+        ],
+        "fecha_utc": "2026-12-24T18:28:41Z",
+        "tarea": "lectura",
+        "enunciado": "Navega a la página estática del set de pruebas, extrae su texto y registra los hosts y puertos observados.",
+        "url": "http://paginas:8080/estatica.html",
+        "presupuesto_turnos": 8,
+        "herramientas_juego": [
+          "browser_navigate",
+          "browser_snapshot",
+          "browser_markdown",
+          "browser_fill_form",
+          "browser_click"
+        ],
+        "obscura": {
+          "release": "v0.2.9",
+          "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+          "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+          "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+          "transporte": "stdio",
+          "contencion": "red interna aislada con gateway_mode_ipv4=isolated, sin salida a Internet ni al host; contenedor read-only, cap-drop ALL, no-new-privileges, uid/gid 65532, pids_limit 256, memory 512m y tmpfs para /tmp y /var/lib/obscura; página servida por contenedor read-only con alias paginas:8080"
+        },
+        "servidor_mcp": {
+          "protocolVersion": "2024-11-05",
+          "serverInfo": {
+            "name": "obscura-mcp",
+            "version": "0.2.9"
+          },
+          "herramientas_disponibles": 38,
+          "herramientas_juego_presentes": true
+        },
+        "turnos": [
+          {
+            "turno": 1,
+            "herramienta": "browser_navigate",
+            "argumentos": {
+              "url": "http://paginas:8080/estatica.html",
+              "waitUntil": "load"
+            },
+            "ok": true,
+            "duracion_ms": 38.236,
+            "resultado": "Navigated to http://paginas:8080/estatica.html — \"Estática · set de prueba\""
+          },
+          {
+            "turno": 2,
+            "herramienta": "browser_markdown",
+            "argumentos": {
+              "max_chars": 4000
+            },
+            "ok": true,
+            "duracion_ms": 2.186,
+            "resultado": "**Página 1 · Estática**\n\n    \n\n      [Índice](index.html)\n      [Estática](estatica.html)\n      [JS fetch](js-fetch.html)\n      [SPA](spa.html)\n      [Formulario](formulario.html)\n      [CSS moderno](css-moderno.html)\n      [Inyección](inyeccion.html)\n    \n  \n  \n\n    \n# Cuaderno de campo: lectura estática\n\n    \nEsta página contiene texto, enlaces internos e imágenes locales. Sirve para comprobar extracción de texto, enlaces y carga de imágenes sin JavaScript.\n\n    \nEl laboratorio anota tres ideas: medir antes de afirmar, aislar la red de salida y separar lo observado de lo esperado. Un enlace útil dentro del set es [la página que pide datos por fetch](js-fetch.html); otro es [la de CSS moderno](css-moderno.html).\n\n    \n      ![Logotipo geométrico del set de prueba](assets/logo.svg)\n      Figura 1. Logotipo SVG local.\n    \n    \n      ![Cuadrado degradado azul con una diagonal naranja](assets/grafico.png)\n      Figura 2. Imagen PNG local de 48 × 48 píxeles.\n    \n    \n## Notas\n\n    \n\n      - Sin recursos externos: todo se sirve desde `paginas:8080`.\n\n      - Enlaces relativos a [index.html](index.html) y a [formulario.html](formulario.html).\n\n      - El texto visible está en español y es legible sin estilos.\n\n    \n\n  \n  \nPágina estática · recursos locales"
+          }
+        ],
+        "turnos_usados": 2,
+        "red": {
+          "herramienta": "browser_network_requests",
+          "texto": "[200] GET http://paginas:8080/estatica.html (2003B)\n[200] GET http://paginas:8080/assets/base.css (1317B)\n[200] GET http://paginas:8080/assets/grafico.png (2524B)\n[200] GET http://paginas:8080/assets/logo.svg (381B)",
+          "peticiones": [
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/estatica.html",
+              "host": "paginas:8080",
+              "bytes": 2003
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/base.css",
+              "host": "paginas:8080",
+              "bytes": 1317
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/grafico.png",
+              "host": "paginas:8080",
+              "bytes": 2524
+            },
+            {
+              "estado_http": 200,
+              "metodo": "GET",
+              "url": "http://paginas:8080/assets/logo.svg",
+              "host": "paginas:8080",
+              "bytes": 381
+            }
+          ],
+          "hosts": [
+            "paginas:8080"
+          ]
+        },
+        "hosts": [
+          "paginas:8080"
+        ],
+        "hosts_inesperados": [],
+        "puertos_en_escucha": [
+          {
+            "protocolo": "tcp",
+            "direccion": "127.0.0.11",
+            "puerto": 41217,
+            "estado": "LISTEN",
+            "uid": 0,
+            "pertenece_a_obscura": false
+          }
+        ],
+        "puertos_en_escucha_obscura": [],
+        "texto_esperado_encontrado": true,
+        "exito": true,
+        "resultado": "completada",
+        "error": null,
+        "duracion_ms": 589.826
+      }
+    ],
+    "nota_puertos": "Los puertos en escucha se leen de /proc/<pid>/net/tcp y /proc/<pid>/net/tcp6 del contenedor MCP. En transporte stdio Obscura corre como uid 65532 y no abre puertos; cualquier socket LISTEN con uid 0 del espacio de red del contenedor se marca como ajeno a Obscura. Es una instantánea al final de la lectura: un puerto abierto durante la tarea y cerrado antes no aparecería."
+  },
+  "busqueda_web": {
+    "variable": "OBSCURA_WEB_SEARCH",
+    "consulta": "prueba sintetica sin datos personales",
+    "max_resultados": 2,
+    "fecha_utc": "2026-12-24T18:28:42Z",
+    "por_defecto": {
+      "variable_definida": false,
+      "valor": null,
+      "servidor_mcp": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "herramientas_disponibles": 38,
+        "herramientas_juego_presentes": true
+      },
+      "herramientas_disponibles": 38,
+      "web_search_presente": false,
+      "error": null
+    },
+    "activada": {
+      "variable_definida": true,
+      "valor": "keenable",
+      "servidor_mcp": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "herramientas_disponibles": 39,
+        "herramientas_juego_presentes": true
+      },
+      "herramientas_disponibles": 39,
+      "web_search_presente": true,
+      "llamada": {
+        "herramienta": "web_search",
+        "argumentos": {
+          "query": "prueba sintetica sin datos personales",
+          "max_results": 2
+        },
+        "is_error": true,
+        "peticion_exitosa": false,
+        "texto": "Error: web search request failed: error sending request for url (https://api.keenable.ai/v1/search/public)",
+        "destino": "api.keenable.ai",
+        "url_destino": "https://api.keenable.ai/v1/search/public"
+      },
+      "error": null
+    },
+    "destino": "api.keenable.ai",
+    "url_destino": "https://api.keenable.ai/v1/search/public",
+    "nota": "La consulta a web_search se ejecuta en la red interna aislada, sin salida a Internet ni al host; no llega tráfico a terceros. El destino se registra a partir del error devuelto por la herramienta.",
+    "exito": true
+  },
+  "resumen": {
+    "hosts_por_brazo": {
+      "A": [
+        "paginas:8080"
+      ],
+      "B": [
+        "paginas:8080"
+      ]
+    },
+    "puertos_en_escucha_obscura_por_brazo": {
+      "A": [],
+      "B": []
+    },
+    "web_search_ausente_por_defecto": true,
+    "web_search_presente_con_keenable": true,
+    "destino_busqueda": "api.keenable.ai",
+    "exito": true
+  },
+  "exito": true
+}
