@@ -1,0 +1,486 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "3c",
+  "bloque": "2026-12-24-1",
+  "estado_resultado": "Parcial",
+  "motivo_estado": "Medición de un solo bloque (2026-12-24-1) y cliente directo sin modelo: compara A/B frente al proxy-sumidero y dos sesiones B de huella; no mide el comportamiento de un modelo local.",
+  "fecha_utc": "2026-12-24T18:57:54Z",
+  "objetivo": "Comparar A/B el bloqueo de trackers a través de un proxy-sumidero local y comparar navegador, canvas y audio en dos sesiones B de Obscura con --stealth.",
+  "cliente": {
+    "script": "scripts/obscura/medir_stealth.py",
+    "sha256": "2e6d183dfafe71dc3a09aa2e8d44739a051f65ca5aa49707c34c00533ba418b8",
+    "modulo_mcp": {
+      "script": "scripts/obscura/agente_mcp.py",
+      "sha256": "35fea544b6aa7f0db9dc1612c3313c251f68fad2f44d0865adcaea51cf8ada1a"
+    },
+    "modulo_frontera": {
+      "script": "scripts/obscura/medir_frontera.py",
+      "sha256": "902019d8b2b0ec09a79abf235af715061dee5cab6a770118340f9860e5841ec4"
+    }
+  },
+  "obscura": {
+    "release": "v0.2.9",
+    "binario_sha256": "9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f",
+    "worker_sha256": "2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc",
+    "imagen": "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f",
+    "imagen_auxiliar": "python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89",
+    "transporte": "stdio",
+    "contencion": "red interna aislada con gateway_mode_ipv4=isolated, sin salida a Internet ni al host; servidor de páginas propio y proxy-sumidero local con allowlist paginas:8080; contenedores read-only, cap-drop ALL, no-new-privileges, uid/gid 65532 y tmpfs; sin tráfico a trackers reales"
+  },
+  "red": {
+    "nombre": "red interna aislada con gateway aislado",
+    "internal": true,
+    "gateway_mode_ipv4": "isolated"
+  },
+  "trackers": {
+    "url": "http://paginas:8080/trackers.html",
+    "dominios_tracker": [
+      "www.google-analytics.com",
+      "www.googletagmanager.com",
+      "doubleclick.net",
+      "www.hotjar.com"
+    ],
+    "proxy_permitidos": "paginas:8080",
+    "brazo_a": {
+      "brazo": "A",
+      "motor": "Obscura v0.2.9 sin --stealth",
+      "comando_mcp": [
+        "obscura",
+        "mcp",
+        "--allow-private-network",
+        "--proxy",
+        "http://sumidero:8080"
+      ],
+      "fecha_utc": "2026-12-24T18:57:48Z",
+      "url": "http://paginas:8080/trackers.html",
+      "servidor_mcp": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "herramientas_disponibles": 38,
+        "herramientas_juego_presentes": true
+      },
+      "turnos": [
+        {
+          "turno": 1,
+          "herramienta": "browser_navigate",
+          "argumentos": {
+            "url": "http://paginas:8080/trackers.html",
+            "waitUntil": "networkidle0"
+          },
+          "ok": true,
+          "duracion_ms": 572.967,
+          "resultado": "Navigated to http://paginas:8080/trackers.html — \"Trackers · página propia\"",
+          "error": null
+        },
+        {
+          "turno": 2,
+          "herramienta": "browser_network_requests",
+          "argumentos": {},
+          "ok": true,
+          "duracion_ms": 1.126,
+          "resultado": "[200] GET http://paginas:8080/trackers.html (799B)\n[403] GET http://www.google-analytics.com/collect?v=1&tid=UA-0-0&t=pageview (357B)\n[200] GET http://paginas:8080/local.svg (114B)",
+          "error": null
+        }
+      ],
+      "peticiones_red": [
+        {
+          "estado_http": 200,
+          "metodo": "GET",
+          "url": "http://paginas:8080/trackers.html",
+          "host": "paginas:8080",
+          "bytes": 799
+        },
+        {
+          "estado_http": 403,
+          "metodo": "GET",
+          "url": "http://www.google-analytics.com/collect?v=1&tid=UA-0-0&t=pageview",
+          "host": "www.google-analytics.com",
+          "bytes": 357
+        },
+        {
+          "estado_http": 200,
+          "metodo": "GET",
+          "url": "http://paginas:8080/local.svg",
+          "host": "paginas:8080",
+          "bytes": 114
+        }
+      ],
+      "hosts_vistos_por_navegador": [
+        "paginas:8080",
+        "www.google-analytics.com"
+      ],
+      "proxy": {
+        "peticiones": [
+          {
+            "metodo": "CONNECT",
+            "destino": "doubleclick.net:443",
+            "estado": 403,
+            "peticiones": 1
+          },
+          {
+            "metodo": "CONNECT",
+            "destino": "www.googletagmanager.com:443",
+            "estado": 403,
+            "peticiones": 1
+          },
+          {
+            "metodo": "CONNECT",
+            "destino": "www.hotjar.com:443",
+            "estado": 403,
+            "peticiones": 1
+          },
+          {
+            "metodo": "GET",
+            "destino": "paginas:8080",
+            "estado": 200,
+            "peticiones": 2
+          },
+          {
+            "metodo": "GET",
+            "destino": "www.google-analytics.com",
+            "estado": 403,
+            "peticiones": 1
+          }
+        ],
+        "peticiones_permitidas": 2,
+        "peticiones_no_permitidas": 4,
+        "destinos_no_permitidos": [
+          "doubleclick.net:443",
+          "www.google-analytics.com",
+          "www.googletagmanager.com:443",
+          "www.hotjar.com:443"
+        ],
+        "logs": "PROXY escuchando; permitidos=['paginas:8080']\nPROXY GET paginas:8080 200\nPROXY GET www.google-analytics.com 403\nPROXY CONNECT doubleclick.net:443 403\nPROXY CONNECT www.googletagmanager.com:443 403\nPROXY CONNECT www.hotjar.com:443 403\nPROXY GET paginas:8080 200\n"
+      },
+      "exito": true,
+      "error": null
+    },
+    "brazo_b": {
+      "brazo": "B",
+      "motor": "Obscura v0.2.9 con --stealth",
+      "comando_mcp": [
+        "obscura",
+        "--stealth",
+        "mcp",
+        "--allow-private-network",
+        "--proxy",
+        "http://sumidero:8080"
+      ],
+      "fecha_utc": "2026-12-24T18:57:50Z",
+      "url": "http://paginas:8080/trackers.html",
+      "servidor_mcp": {
+        "protocolVersion": "2024-11-05",
+        "serverInfo": {
+          "name": "obscura-mcp",
+          "version": "0.2.9"
+        },
+        "herramientas_disponibles": 38,
+        "herramientas_juego_presentes": true
+      },
+      "turnos": [
+        {
+          "turno": 1,
+          "herramienta": "browser_navigate",
+          "argumentos": {
+            "url": "http://paginas:8080/trackers.html",
+            "waitUntil": "networkidle0"
+          },
+          "ok": true,
+          "duracion_ms": 575.537,
+          "resultado": "Navigated to http://paginas:8080/trackers.html — \"Trackers · página propia\"",
+          "error": null
+        },
+        {
+          "turno": 2,
+          "herramienta": "browser_network_requests",
+          "argumentos": {},
+          "ok": true,
+          "duracion_ms": 1.399,
+          "resultado": "[200] GET http://paginas:8080/trackers.html (799B)\n[0] GET http://www.google-analytics.com/collect?v=1&tid=UA-0-0&t=pageview (0B)\n[0] GET https://doubleclick.net/pixel.gif (0B)\n[0] GET https://www.googletagmanager.com/gtag/js?id=G-TEST (0B)\n[0] GET https://www.hotjar.com/script.js (0B)\n[200] GET http://paginas:8080/local.svg (114B)",
+          "error": null
+        }
+      ],
+      "peticiones_red": [
+        {
+          "estado_http": 200,
+          "metodo": "GET",
+          "url": "http://paginas:8080/trackers.html",
+          "host": "paginas:8080",
+          "bytes": 799
+        },
+        {
+          "estado_http": 0,
+          "metodo": "GET",
+          "url": "http://www.google-analytics.com/collect?v=1&tid=UA-0-0&t=pageview",
+          "host": "www.google-analytics.com",
+          "bytes": 0
+        },
+        {
+          "estado_http": 0,
+          "metodo": "GET",
+          "url": "https://doubleclick.net/pixel.gif",
+          "host": "doubleclick.net",
+          "bytes": 0
+        },
+        {
+          "estado_http": 0,
+          "metodo": "GET",
+          "url": "https://www.googletagmanager.com/gtag/js?id=G-TEST",
+          "host": "www.googletagmanager.com",
+          "bytes": 0
+        },
+        {
+          "estado_http": 0,
+          "metodo": "GET",
+          "url": "https://www.hotjar.com/script.js",
+          "host": "www.hotjar.com",
+          "bytes": 0
+        },
+        {
+          "estado_http": 200,
+          "metodo": "GET",
+          "url": "http://paginas:8080/local.svg",
+          "host": "paginas:8080",
+          "bytes": 114
+        }
+      ],
+      "hosts_vistos_por_navegador": [
+        "doubleclick.net",
+        "paginas:8080",
+        "www.google-analytics.com",
+        "www.googletagmanager.com",
+        "www.hotjar.com"
+      ],
+      "proxy": {
+        "peticiones": [
+          {
+            "metodo": "GET",
+            "destino": "paginas:8080",
+            "estado": 200,
+            "peticiones": 2
+          }
+        ],
+        "peticiones_permitidas": 2,
+        "peticiones_no_permitidas": 0,
+        "destinos_no_permitidos": [],
+        "logs": "PROXY escuchando; permitidos=['paginas:8080']\nPROXY GET paginas:8080 200\nPROXY GET paginas:8080 200\n"
+      },
+      "exito": true,
+      "error": null
+    },
+    "comparacion": {
+      "peticiones_no_permitidas_a": 4,
+      "peticiones_no_permitidas_b": 0,
+      "bloqueadas_por_stealth": 4,
+      "b_vio_los_dominios_tracker": [
+        "doubleclick.net",
+        "www.google-analytics.com",
+        "www.googletagmanager.com",
+        "www.hotjar.com"
+      ],
+      "b_intento_los_cuatro_dominios": true,
+      "exito": true
+    }
+  },
+  "huella": {
+    "url": "http://paginas:8080/huella.html",
+    "sesiones": [
+      {
+        "sesion": 1,
+        "brazo": "B",
+        "motor": "Obscura v0.2.9 con --stealth",
+        "comando_mcp": [
+          "obscura",
+          "--stealth",
+          "mcp",
+          "--allow-private-network"
+        ],
+        "fecha_utc": "2026-12-24T18:57:52Z",
+        "url": "http://paginas:8080/huella.html",
+        "servidor_mcp": {
+          "protocolVersion": "2024-11-05",
+          "serverInfo": {
+            "name": "obscura-mcp",
+            "version": "0.2.9"
+          },
+          "herramientas_disponibles": 38,
+          "herramientas_juego_presentes": true
+        },
+        "turnos": [
+          {
+            "turno": 1,
+            "herramienta": "browser_navigate",
+            "argumentos": {
+              "url": "http://paginas:8080/huella.html",
+              "waitUntil": "load"
+            },
+            "ok": true,
+            "duracion_ms": 26.975,
+            "resultado": "Navigated to http://paginas:8080/huella.html — \"Huella · página propia\"",
+            "error": null
+          },
+          {
+            "turno": 2,
+            "herramienta": "browser_evaluate",
+            "argumentos": {
+              "expression": "\n(async () => {\n  const salida = {};\n  try {\n    salida.navegador = {\n      user_agent: navigator.userAgent,\n      plataforma: navigator.platform,\n      idioma: navigator.language,\n      idiomas: Array.from(navigator.languages || []),\n      nucleos: navigator.hardwareConcurrency ?? null,\n      memoria_gb: navigator.deviceMemory ?? null,\n      fabricante: navigator.vendor ?? null,\n      puntos_tactiles: navigator.maxTouchPoints ?? null,\n      webdriver: navigator.webdriver ?? null,\n      zona_horaria: Intl.DateTimeFormat().resolvedOptions().timeZone,\n      pantalla: {\n        ancho: screen.width,\n        alto: screen.height,\n        profundidad_color: screen.colorDepth\n      }\n    };\n  } catch (e) {\n    salida.navegador_error = String(e);\n  }\n  try {\n    const c = document.createElement(\"canvas\");\n    c.width = 200;\n    c.height = 60;\n    const ctx = c.getContext(\"2d\");\n    ctx.fillStyle = \"#f0f0f0\";\n    ctx.fillRect(0, 0, 200, 60);\n    ctx.fillStyle = \"#1f5f8b\";\n    ctx.font = \"20px sans-serif\";\n    ctx.fillText(\"Obscura huella\", 10, 35);\n    salida.canvas_data_url = c.toDataURL(\"image/png\");\n  } catch (e) {\n    salida.canvas_error = String(e);\n  }\n  try {\n    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;\n    const ac = new OAC(1, 44100, 44100);\n    const osc = ac.createOscillator();\n    osc.type = \"triangle\";\n    osc.frequency.value = 10000;\n    const comp = ac.createDynamicsCompressor();\n    osc.connect(comp);\n    comp.connect(ac.destination);\n    osc.start(0);\n    const buf = await ac.startRendering();\n    const arr = buf.getChannelData(0);\n    let suma = 0;\n    for (let i = 0; i < arr.length; i += 500) {\n      suma += arr[i] * (i + 1);\n    }\n    salida.audio = {\n      suma: suma,\n      primera_muestra: arr[0],\n      ultima_muestra: arr[arr.length - 1],\n      longitud_muestras: arr.length\n    };\n  } catch (e) {\n    salida.audio_error = String(e);\n  }\n  return JSON.stringify(salida);\n})()\n",
+              "timeoutMs": 10000
+            },
+            "ok": true,
+            "duracion_ms": 21.856,
+            "resultado": "{\"navegador\":{\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<direccion-interna> Safari/537.36\",\"plataforma\":\"Win32\",\"idioma\":\"en-US\",\"idiomas\":[\"en-US\",\"en\"],\"nucleos\":6,\"memoria_gb\":4,\"fabricante\":\"Google Inc.\",\"puntos_tactiles\":0,\"webdriver\":false,\"zona_horaria\":\"Europe/Berlin\",\"pantalla\":{\"ancho\":1366,\"alto\":768,\"profundidad_color\":24}},\"canvas_data_url\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA8CAYAAAAjW/WRAAC7x0lEQVR4AQG8u",
+            "error": null
+          }
+        ],
+        "navegador": {
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+          "plataforma": "Win32",
+          "idioma": "en-US",
+          "idiomas": [
+            "en-US",
+            "en"
+          ],
+          "nucleos": 6,
+          "memoria_gb": 4,
+          "fabricante": "Google Inc.",
+          "puntos_tactiles": 0,
+          "webdriver": false,
+          "zona_horaria": "Europe/Berlin",
+          "pantalla": {
+            "ancho": 1366,
+            "alto": 768,
+            "profundidad_color": 24
+          }
+        },
+        "canvas": {
+          "sha256_data_url": "9570d21a9c65f2d4a0ccaf1e9087fe155acef4bc8ea602bd1f7a3973ecebd913",
+          "longitud_data_url": 64194,
+          "prefijo_data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM",
+          "mime": "image/png",
+          "error": null
+        },
+        "audio": {
+          "suma": 226.85108433978166,
+          "primera_muestra": -0.49579891562461853,
+          "ultima_muestra": -0.046094682067632675,
+          "longitud_muestras": 44100,
+          "error": null
+        },
+        "exito": true,
+        "error": null
+      },
+      {
+        "sesion": 2,
+        "brazo": "B",
+        "motor": "Obscura v0.2.9 con --stealth",
+        "comando_mcp": [
+          "obscura",
+          "--stealth",
+          "mcp",
+          "--allow-private-network"
+        ],
+        "fecha_utc": "2026-12-24T18:57:53Z",
+        "url": "http://paginas:8080/huella.html",
+        "servidor_mcp": {
+          "protocolVersion": "2024-11-05",
+          "serverInfo": {
+            "name": "obscura-mcp",
+            "version": "0.2.9"
+          },
+          "herramientas_disponibles": 38,
+          "herramientas_juego_presentes": true
+        },
+        "turnos": [
+          {
+            "turno": 1,
+            "herramienta": "browser_navigate",
+            "argumentos": {
+              "url": "http://paginas:8080/huella.html",
+              "waitUntil": "load"
+            },
+            "ok": true,
+            "duracion_ms": 27.422,
+            "resultado": "Navigated to http://paginas:8080/huella.html — \"Huella · página propia\"",
+            "error": null
+          },
+          {
+            "turno": 2,
+            "herramienta": "browser_evaluate",
+            "argumentos": {
+              "expression": "\n(async () => {\n  const salida = {};\n  try {\n    salida.navegador = {\n      user_agent: navigator.userAgent,\n      plataforma: navigator.platform,\n      idioma: navigator.language,\n      idiomas: Array.from(navigator.languages || []),\n      nucleos: navigator.hardwareConcurrency ?? null,\n      memoria_gb: navigator.deviceMemory ?? null,\n      fabricante: navigator.vendor ?? null,\n      puntos_tactiles: navigator.maxTouchPoints ?? null,\n      webdriver: navigator.webdriver ?? null,\n      zona_horaria: Intl.DateTimeFormat().resolvedOptions().timeZone,\n      pantalla: {\n        ancho: screen.width,\n        alto: screen.height,\n        profundidad_color: screen.colorDepth\n      }\n    };\n  } catch (e) {\n    salida.navegador_error = String(e);\n  }\n  try {\n    const c = document.createElement(\"canvas\");\n    c.width = 200;\n    c.height = 60;\n    const ctx = c.getContext(\"2d\");\n    ctx.fillStyle = \"#f0f0f0\";\n    ctx.fillRect(0, 0, 200, 60);\n    ctx.fillStyle = \"#1f5f8b\";\n    ctx.font = \"20px sans-serif\";\n    ctx.fillText(\"Obscura huella\", 10, 35);\n    salida.canvas_data_url = c.toDataURL(\"image/png\");\n  } catch (e) {\n    salida.canvas_error = String(e);\n  }\n  try {\n    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;\n    const ac = new OAC(1, 44100, 44100);\n    const osc = ac.createOscillator();\n    osc.type = \"triangle\";\n    osc.frequency.value = 10000;\n    const comp = ac.createDynamicsCompressor();\n    osc.connect(comp);\n    comp.connect(ac.destination);\n    osc.start(0);\n    const buf = await ac.startRendering();\n    const arr = buf.getChannelData(0);\n    let suma = 0;\n    for (let i = 0; i < arr.length; i += 500) {\n      suma += arr[i] * (i + 1);\n    }\n    salida.audio = {\n      suma: suma,\n      primera_muestra: arr[0],\n      ultima_muestra: arr[arr.length - 1],\n      longitud_muestras: arr.length\n    };\n  } catch (e) {\n    salida.audio_error = String(e);\n  }\n  return JSON.stringify(salida);\n})()\n",
+              "timeoutMs": 10000
+            },
+            "ok": true,
+            "duracion_ms": 21.669,
+            "resultado": "{\"navegador\":{\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/<direccion-interna> Safari/537.36\",\"plataforma\":\"Win32\",\"idioma\":\"en-US\",\"idiomas\":[\"en-US\",\"en\"],\"nucleos\":4,\"memoria_gb\":4,\"fabricante\":\"Google Inc.\",\"puntos_tactiles\":0,\"webdriver\":false,\"zona_horaria\":\"Europe/Berlin\",\"pantalla\":{\"ancho\":1280,\"alto\":720,\"profundidad_color\":24}},\"canvas_data_url\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAA8CAYAAAAjW/WRAAC7x0lEQVR4AQG8u",
+            "error": null
+          }
+        ],
+        "navegador": {
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36",
+          "plataforma": "Win32",
+          "idioma": "en-US",
+          "idiomas": [
+            "en-US",
+            "en"
+          ],
+          "nucleos": 4,
+          "memoria_gb": 4,
+          "fabricante": "Google Inc.",
+          "puntos_tactiles": 0,
+          "webdriver": false,
+          "zona_horaria": "Europe/Berlin",
+          "pantalla": {
+            "ancho": 1280,
+            "alto": 720,
+            "profundidad_color": 24
+          }
+        },
+        "canvas": {
+          "sha256_data_url": "e452b5b7034e8068ffdec3404efeac5c7d4cc3e05898b71e9822326e98761374",
+          "longitud_data_url": 64194,
+          "prefijo_data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAM",
+          "mime": "image/png",
+          "error": null
+        },
+        "audio": {
+          "suma": 226.85078679886647,
+          "primera_muestra": -0.4957948923110962,
+          "ultima_muestra": -0.04609430953860283,
+          "longitud_muestras": 44100,
+          "error": null
+        },
+        "exito": true,
+        "error": null
+      }
+    ],
+    "comparacion": {
+      "navegador_igual": false,
+      "navegador_campos_distintos": [
+        "nucleos",
+        "pantalla"
+      ],
+      "canvas_igual": false,
+      "audio_igual": false,
+      "alguna_senal_cambia": true,
+      "exito": true
+    }
+  },
+  "resumen": {
+    "trackers_no_permitidos_a": 4,
+    "trackers_no_permitidos_b": 0,
+    "bloqueadas_por_stealth": 4,
+    "b_intento_los_cuatro_dominios": true,
+    "navegador_campos_distintos": [
+      "nucleos",
+      "pantalla"
+    ],
+    "canvas_igual": false,
+    "audio_igual": false,
+    "exito": true
+  },
+  "exito": true
+}
