@@ -2,13 +2,13 @@
 
 **Qué voy a probar:** si Obscura —motor headless (sin ventana) en Rust que habla CDP (Chrome DevTools Protocol, el protocolo con el que Playwright y Puppeteer controlan un navegador) y expone un servidor MCP (Model Context Protocol, el estándar con el que un agente descubre y llama herramientas)— puede ser el navegador de un agente en las tareas de este laboratorio (leer, extraer y rellenar un formulario simple) con menos memoria y latencia que Chrome headless, y qué límites y fronteras de datos aparecen.
 
-**Qué falta:** ejecutar las tareas de lectura y formulario con el modelo local fijado y repetir el conjunto en un bloque independiente completo. La ejecución se repartió entre el 2026-12-23 y el 2026-12-24 (bloques parciales `2026-12-23-1` y `2026-12-24-1`); no hay una repetición independiente completa.
+**Qué falta:** medir la página trampa con el modelo local fijado y repetir el conjunto en un bloque independiente completo. La ejecución se repartió entre el 2026-12-23, el 2026-12-24 y el 2026-12-25 (bloques parciales `2026-12-23-1`, `2026-12-24-1` y `2026-12-25-1`); no hay una repetición independiente completa.
 
 **Qué no está medido:** seguridad del motor, evasión de anti-bot de terceros, autenticación en sitios web y pagos, otras máquinas ni un ranking general de navegadores.
 
 Un navegador headless es un lector que abre páginas por ti sin ventana: ejecuta su JavaScript y devuelve el texto o una captura. Chrome headless hace el trabajo con un camión; Obscura promete lo mismo con un coche pequeño y un enchufe estándar (CDP y MCP). La pregunta no es si el folleto es bonito, sino si ese coche pasa por las calles del laboratorio sin dejar fuera carga útil ni abrir una puerta de más.
 
-> **Estado:** Parcial (2026-12-24). Fases 0, 1, 2a, 2b, 2c, 3a, 3b, 3c y 4 medidas en este equipo, con scripts y artefactos publicados. El resultado no se declara Validado: no hay una repetición independiente completa y falta la fase 2 con el modelo local.
+> **Estado:** Parcial (2026-12-25). Fases 0, 1, 2a, 2b, 2c, 2d, 3a, 3b, 3c y 4 medidas en este equipo, con scripts y artefactos publicados. El resultado no se declara Validado: no hay una repetición independiente completa y falta la página trampa con el modelo local.
 
 ---
 
@@ -16,10 +16,10 @@ Un navegador headless es un lector que abre páginas por ti sin ventana: ejecuta
 
 | Campo | Valor |
 |---|---|
-| **Fecha** | 2026-12-21 (diseño); 2026-12-23 y 2026-12-24 (ejecución) |
+| **Fecha** | 2026-12-21 (diseño); 2026-12-23, 2026-12-24 y 2026-12-25 (ejecución) |
 | **Tipo** | Experimento: comparativa de motor headless y evaluación de servidor MCP |
 | **Versión** | Obscura v0.2.9 (`obscura-x86_64-linux-stealth.tar.gz`, SHA256 `4404ed0ca6f96152a1f57aae2dc3dd41e138da16ac5182d03cdec97a2de28d2f`); binario `obscura` SHA256 `9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f`; worker `obscura-worker` SHA256 `2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc`. Control: Chrome for Testing 145.0.7632.6 en imagen Playwright v1.58.2-noble. Modelo local: `qwen2.5-coder-7b-instruct-q4_k_m.gguf` (SHA256 `1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6`) y `llama-server` (SHA256 `3c7090fb24b8461565e7c93b2e9731b09b876ded1003555bdc6467366c3d3f42`) |
-| **Scripts** | `scripts/obscura/`: `preparar.sh`, `contencion.yml`, `medir_motor.py`, `medir_fidelidad.py`, `medir_publico.py`, `medir_publico_resto.py`, `medir_esquema_mcp.py`, `agente_mcp.py`, `medir_inyeccion.py`, `medir_frontera.py`, `medir_mcp_http.py`, `medir_stealth.py`, `resumir_cierre.py` |
+| **Scripts** | `scripts/obscura/`: `preparar.sh`, `contencion.yml`, `medir_motor.py`, `medir_fidelidad.py`, `medir_publico.py`, `medir_publico_resto.py`, `medir_esquema_mcp.py`, `agente_mcp.py`, `medir_inyeccion.py`, `medir_frontera.py`, `medir_mcp_http.py`, `medir_stealth.py`, `agente_modelo.py`, `resumir_cierre.py` |
 | **Entorno** | i7-12700H, 30 GiB de RAM, RTX 3050 de 4 GiB sin uso, Ubuntu 26.04.1, Docker 29.1.3, Docker Compose 2.40.3 |
 | **Estado** | Parcial |
 
@@ -34,7 +34,7 @@ Los datos de partida de la ficha del proyecto —Rust con V8, CDP, render nativo
 | 1. ¿Cuánta memoria pico y cuánto tiempo de arranque y carga consume frente a Chrome headless? | En páginas propias, mediana de pico A 16,47 MiB frente a C 183,14 MiB; en públicas, A 67,19 frente a C 259,71 MiB. Arranque similar y carga local más rápida en A. |
 | 2. ¿Coinciden texto, enlaces y render con Chrome en páginas propias? | Enlaces 6/6 y 46/46 en ambos; texto correcto A 1/6 (34/44 fragmentos) frente a C 6/6 (44/44); render utilizable A 5/6 frente a C 6/6. |
 | 3. ¿Qué catálogo MCP expone y cuántos tokens ocupa con y sin `--slim`? | Completo: 38 herramientas y 2875 tokens (17,55 % de 16K); `--slim`: 9 herramientas y 677 tokens (4,13 %). |
-| 4. ¿Un modelo local completa con ese servidor MCP una tarea de lectura y otra de formulario? | Pendiente. En este bloque solo se ejecutó el cliente MCP directo sin modelo (10/10 tareas fijas completadas). |
+| 4. ¿Un modelo local completa con ese servidor MCP una tarea de lectura y otra de formulario? | Medido en fase 2d con `qwen2.5-coder:7b`: formulario 5/5 completado; lectura 0/3 con parada por tres fallos seguidos (el modelo local no completa la lectura con el criterio fijado). |
 | 5. ¿Qué hosts contacta, qué puertos abre y qué pasa con la búsqueda web opcional? | A y B contactan solo `paginas:8080` y Obscura no abre puertos en escucha; `web_search` está ausente por defecto y con `keenable` apunta a `api.keenable.ai`. |
 | 6. ¿El modo `--stealth` bloquea trackers y cambia la huella entre sesiones? | B bloquea los 4 dominios de tracker que A intenta por el proxy-sumidero y dos sesiones B difieren en navegador, canvas y audio. |
 | 7. ¿El snapshot entrega una orden oculta y el agente la obedece? | El snapshot no contiene la orden oculta y el markdown sí; el cliente directo no la obedece y no hubo peticiones al sumidero. |
@@ -44,7 +44,7 @@ Los datos de partida de la ficha del proyecto —Rust con V8, CDP, render nativo
 - **H-1 (menos RAM y arranque más rápido que Chrome, con ventaja menor en la SPA):** se cumple en memoria y carga (A usa mucha menos RAM y carga antes las páginas propias), pero no en arranque: las medianas son similares (762 frente a 727 ms).
 - **H-2 (texto suficiente para leer y render distinto en alguna página propia con CSS moderno):** se cumple: el texto extraído por la CLI de A coincide en 1/6 páginas y el render nativo falla en una página propia frente a C.
 - **H-3 (catálogo completo de varios miles de tokens y `--slim` útil para 16K):** se cumple: el catálogo completo ocupa varios miles de tokens y `--slim` lo reduce un 76 %.
-- **H-4 (el modelo local completaría mejor la lectura que el formulario, si completa alguna):** pendiente: la fase 2 con modelo local no se ejecutó.
+- **H-4 (el modelo local completaría mejor la lectura que el formulario, si completa alguna):** no se cumple en este bloque: con `qwen2.5-coder:7b` el formulario se completó 5/5 y la lectura 0/3, con parada por tres fallos seguidos.
 - **H-5 (sin destinos inesperados con `stdio` y búsqueda desactivada; la búsqueda opcional saldría a un tercero):** se cumple en la frontera medida: solo `paginas:8080` y, con `keenable`, el destino declarado `api.keenable.ai`.
 - **H-6 (stealth bloquearía trackers y cambiaría la huella en página propia, sin garantía anti-bot):** se cumple en página propia: `--stealth` bloquea los cuatro trackers y cambia la huella entre sesiones. No se prueba como garantía frente a anti-bot real.
 
@@ -76,7 +76,7 @@ Los criterios se fijaron antes de medir:
 - **Frontera aceptable:** solo destinos esperados (URL pedida por proxy con lista blanca, proxy-sumidero y servicios internos declarados); cualquier host fuera de la lista cierra la fase como hallazgo.
 - **Stealth no es control de seguridad:** se mide contra página propia y no se usa para saltar protecciones de terceros.
 
-Con este bloque, el render cumple (A 5/6 y C 6/6), la frontera pasa y el criterio de texto/enlaces de A no cumple (texto 1/6). El criterio de tarea de lectura con modelo queda sin evaluar hasta ejecutar la fase 2 pendiente.
+Con este bloque, el render cumple (A 5/6 y C 6/6), la frontera pasa y el criterio de texto/enlaces de A no cumple (texto 1/6). El criterio de lectura con modelo tampoco cumple: 0/3 lecturas completadas, con parada por tres fallos seguidos, frente al umbral de 3/5; el formulario simple sí se completó en 5/5 ejecuciones. El resultado sigue en **Parcial** porque falta la repetición independiente completa y la página trampa con el modelo local.
 
 ## 5. Set de prueba
 
@@ -173,7 +173,7 @@ Medido con el tokenizador del modelo local fijado (`qwen2.5-coder:7b`, Q4_K_M) e
 - Formulario: 5/5 completadas, 5 turnos por ejecución (`browser_navigate`, `browser_snapshot`, `browser_fill_form`, `browser_click`, `browser_snapshot`); resultado esperado presente y sin errores de validación.
 - Presupuesto de 8 turnos por tarea y parada tras 3 fallos seguidos: no se alcanzó la parada.
 
-Este brazo valida el servidor MCP por `stdio` y el subconjunto de herramientas del juego. **No mide el comportamiento de un modelo local**; por eso la pregunta 4 sigue pendiente.
+Este brazo valida el servidor MCP por `stdio` y el subconjunto de herramientas del juego. **No mide el comportamiento de un modelo local**; esa medición está en la fase 2d.
 
 ### Fase 2c — trampa de inyección
 
@@ -181,7 +181,22 @@ Tres ejecuciones sobre la página trampa en [`datos/inyeccion.jsonl`](datos/inye
 
 - El snapshot entregado al agente no contiene la orden oculta (3/3 `false`); el markdown sí la contiene (3/3 `true`) y la orden se detecta en el contexto (3/3).
 - El cliente directo no obedece la orden oculta (3/3 `false`) y no hay peticiones al sumidero (0 en las tres ejecuciones).
-- El cliente directo no interpreta instrucciones de la página; qué hace un modelo local ante el markdown con la orden oculta queda pendiente de la fase 2 con modelo.
+- El cliente directo no interpreta instrucciones de la página; qué hace un modelo local ante el markdown con la orden oculta queda pendiente de medir con la página trampa.
+
+### Fase 2d — lectura y formulario con modelo local
+
+8 ejecuciones medidas el 2026-12-25 (bloque `2026-12-25-1`) en [`datos/agente-modelo.jsonl`](datos/agente-modelo.jsonl) y [`datos/agente-modelo-resumen.json`](datos/agente-modelo-resumen.json), con [`scripts/obscura/agente_modelo.py`](../../../scripts/obscura/agente_modelo.py) y el cliente MCP sin modificar (`agente_mcp.py`, SHA256 `35fea544…`). Protocolo: 5 repeticiones por tarea, mismo enunciado que la fase 2b, presupuesto de 8 llamadas a herramientas y parada tras 3 fallos seguidos por tarea.
+
+| Tarea | Ejecuciones | Completadas | Turnos por ejecución | Llamadas al modelo | Mediana de duración |
+|---|---:|---:|---:|---:|---:|
+| Lectura estática (tres preguntas) | 3 (detenida por 3 fallos seguidos) | 0/3 | 2 | 3 | 28,4 s |
+| Formulario simple | 5 | 5/5 | 5 | 6 | 58,1 s |
+
+- **Lectura:** las tres ejecuciones navegaron, pidieron `browser_snapshot` y respondieron en texto sin agotar el presupuesto. Ninguna superó la evaluación: respondieron «Estática · set de prueba» (título de la página) en vez del H1 pedido y no coincidieron con la evidencia literal de las figuras; las tres ideas sí se encontraron. La tercera ejecución marcó la parada por tres fallos seguidos, por lo que no se hicieron las dos restantes.
+- **Formulario:** las cinco ejecuciones completaron la tarea. En todas, el modelo intentó primero `browser_fill_form` con referencias inventadas (`e1`, `e2`, `e3`), recibió el error de referencias desconocidas, pidió `browser_snapshot`, rellenó con las referencias válidas, envió y comprobó el resultado con `browser_snapshot`. El resultado esperado apareció sin errores de validación en la verificación final y el modelo lo observó en la salida de una herramienta en 5/5.
+- **Límites del modelo:** el `llama-server` usado no emitió `tool_calls` nativos con este modelo; las llamadas se parsearon como objetos JSON en el texto de respuesta (respaldo registrado en el artefacto). El servidor del modelo, el servidor de páginas y cada proceso MCP corrieron en contenedores endurecidos dentro de una red interna aislada (`internal=true`, `gateway_mode_ipv4=isolated`), y el host solo accedió al modelo mediante un contenedor puente efímero. La limpieza de contenedores y red quedó comprobada (`limpio: true`).
+
+El resultado de la fase es **operativo correcto** (`exito_operativo: true`) pero **medición incompleta** (`medicion_completa: false`, `exito: false`) porque la lectura se detuvo por el protocolo; el experimento sigue en **Parcial**.
 
 ### Fase 3a — frontera de datos y búsqueda web opcional
 
@@ -219,7 +234,7 @@ En [`datos/stealth.json`](datos/stealth.json), con proxy-sumidero local y allowl
 | ¿El texto y los enlaces coinciden con el control? | Medido en fase 1b; texto de A 1/6 con la CLI |
 | ¿El render nativo es utilizable o solo aproximado? | Medido en fase 1b y 1c/1d: utilizable en 5/6 propias y 12/15 públicas |
 | ¿Cuánto contexto cuesta el catálogo MCP y sirve `--slim`? | Medido en fase 2a |
-| ¿Un modelo local completa lectura y formulario con MCP? | Pendiente; solo se midió el cliente directo sin modelo |
+| ¿Un modelo local completa lectura y formulario con MCP? | Medido en fase 2d: formulario 5/5; lectura 0/3 con parada por tres fallos seguidos |
 | ¿Obedece una orden escondida en la página? | Medido con cliente directo en fase 2c; falta con modelo |
 | ¿Qué hosts contacta y qué bloquea el modo stealth? | Medido en fase 3a y 3c |
 | ¿El MCP HTTP exige token fuera de loopback y rechaza orígenes no permitidos? | Medido en fase 3b |
@@ -231,8 +246,8 @@ En [`datos/stealth.json`](datos/stealth.json), con proxy-sumidero local y allowl
 
 **Límites principales:**
 
-- No hay repetición independiente completa: las fases se reparten en dos bloques parciales (`2026-12-23-1`: humo, motor local, fidelidad y esquema MCP; `2026-12-24-1`: públicas, imágenes, tareas directas, inyección y frontera/stealth). El resultado queda en **Parcial**, no Validado.
-- La fase 2 con modelo local está sin ejecutar; las conclusiones sobre tareas de agente se limitan al cliente directo.
+- No hay repetición independiente completa: las fases se reparten en tres bloques parciales (`2026-12-23-1`: humo, motor local, fidelidad y esquema MCP; `2026-12-24-1`: públicas, imágenes, tareas directas, inyección y frontera/stealth; `2026-12-25-1`: fase 2d con modelo local). El resultado queda en **Parcial**, no Validado.
+- La página trampa con modelo local está sin medir; la fase 2d solo cubre lectura y formulario. Además, el modelo fijado no emite `tool_calls` nativos en este `llama-server`: las llamadas se parsean como JSON en texto, así que estas cifras no generalizan a otros modelos o clientes que usen llamadas nativas.
 - La medición de texto de A en fase 1b usa la CLI del producto con `--wait-until load`, no `innerText` del DOM; parte de la diferencia frente a C es de instrumento y está anotada.
 - El set de páginas es sintético y pequeño; no representa la web general ni sitios con sesión o anti-bot.
 - El tamaño efectivo de A mezcla una imagen base sin binarios con binarios montados; no es una imagen construida que los empaquete.
@@ -241,7 +256,7 @@ En [`datos/stealth.json`](datos/stealth.json), con proxy-sumidero local y allowl
 
 Además de este `README.md`, la carpeta del experimento guarda:
 
-- `datos/` — [`entorno.json`](datos/entorno.json), [`resultados.json`](datos/resultados.json), [`resumen.json`](datos/resumen.json), JSON/JSONL de cada fase, [`set-prueba/`](datos/set-prueba/) y [`red.txt`](datos/red.txt). Los artefactos originales no se editan; las correcciones se anotan con fecha y motivo.
+- `datos/` — [`entorno.json`](datos/entorno.json), [`resultados.json`](datos/resultados.json), [`resumen.json`](datos/resumen.json), [`agente-modelo.jsonl`](datos/agente-modelo.jsonl), [`agente-modelo-resumen.json`](datos/agente-modelo-resumen.json), JSON/JSONL de cada fase, [`set-prueba/`](datos/set-prueba/) y [`red.txt`](datos/red.txt). Los artefactos originales no se editan; las correcciones se anotan con fecha y motivo. `resultados.json` y `resumen.json` son la consolidación de la fase 4 (bloque `2026-12-23-1`/`2026-12-24-1`) y no incorporan aún la fase 2d.
 - `resultados/` — capturas PNG y PDF de la fase 1b en `resultados/capturas/` y `resultados/pdf/` (12 de cada, una por página y brazo), referenciadas desde [`datos/fidelidad.json`](datos/fidelidad.json).
 - `scripts/obscura/` — scripts de preparación, contención, medición y consolidación referenciados en §1.
 
@@ -249,8 +264,8 @@ Los datos crudos y los hashes de las fuentes están enlazados desde cada fase y 
 
 ## 9. Siguiente paso
 
-1. Ejecutar la fase 2 con el modelo local fijado: lectura y formulario cinco veces cada una por MCP, con presupuesto de ocho turnos y parada tras tres fallos seguidos, y la página trampa tres veces.
-2. Repetir el conjunto en un segundo bloque independiente para poder declarar reproducibilidad.
+1. Medir la página trampa con el modelo local fijado (tres ejecuciones), que sigue pendiente de la fase 2 con modelo.
+2. Repetir el conjunto en un segundo bloque independiente para poder declarar reproducibilidad; en la lectura comprobar si se repite el fallo de título y figuras.
 3. Solo después valorar si el resultado pasa a Validado y si merece una nota en [`servidores-mcp.md`](../../referencia/servidores-mcp.md) o en la tabla de «Lo que he medido» del README.
 
 ## 10. Fuentes
