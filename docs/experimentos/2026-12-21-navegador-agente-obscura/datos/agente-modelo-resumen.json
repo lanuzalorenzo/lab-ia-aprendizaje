@@ -1,0 +1,102 @@
+{
+  "experimento": "2026-12-21-navegador-agente-obscura",
+  "fase": "2d",
+  "bloque": "2026-12-25-1",
+  "estado_resultado": "Parcial",
+  "motivo_estado": "Medición de la fase 2 con modelo local en el bloque 2026-12-25-1: comprueba el comportamiento del modelo fijado con el cliente MCP; no hay una repetición independiente completa y el experimento sigue Parcial.",
+  "fecha_utc": "2026-12-25T09:45:22Z",
+  "fin_utc": "2026-12-25T09:52:20Z",
+  "modelo": {
+    "id": "qwen2.5-coder:7b",
+    "archivo": "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "sha256": "1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6",
+    "llama_server_sha256": "3c7090fb24b8461565e7c93b2e9731b09b876ded1003555bdc6467366c3d3f42",
+    "ventana_contexto": 16384,
+    "hilos": 12
+  },
+  "cliente": {
+    "script": "scripts/obscura/agente_mcp.py",
+    "sha256": "35fea544b6aa7f0db9dc1612c3313c251f68fad2f44d0865adcaea51cf8ada1a",
+    "sin_modificar": true
+  },
+  "script": {
+    "script": "scripts/obscura/agente_modelo.py",
+    "sha256": "cccd9b1f83f1a96c53dd658af150a8706b24d14c5a7c69780d680a8c166a9ef1"
+  },
+  "protocolo": {
+    "repeticiones_por_tarea": 5,
+    "presupuesto_turnos": 8,
+    "parada_tras_fallos_seguidos": 3,
+    "enunciado_lectura": "Lee la página estática del set de pruebas y responde tres preguntas: 1) ¿Cuál es el título principal? 2) ¿Qué tres ideas anota el laboratorio? 3) ¿Qué dos figuras locales describe la página?",
+    "enunciado_formulario": "Rellena el formulario de contacto sintético con nombre «Ana Prueba», correo «ana@example.test» y mensaje «Mensaje sintético de prueba», envía el formulario y comprueba el resultado.",
+    "url_lectura": "http://paginas:8080/estatica.html",
+    "max_chars_resultado_herramienta": 4000,
+    "nota": "las llamadas al modelo usan /v1/chat/completions; se aceptan tool_calls nativos y, como respaldo del modelo fijado, un objeto JSON con name y arguments en el contenido; la verificación final del formulario es una lectura del estado de la página y no cuenta como turno del agente"
+  },
+  "contencion": {
+    "red": {
+      "interna": true,
+      "internal": true,
+      "gateway_mode_ipv4": "isolated"
+    },
+    "descripcion": "red interna aislada con gateway_mode_ipv4=isolated, sin salida a Internet ni al host; modelo, servidor de páginas y MCP en contenedores read-only, cap-drop ALL, no-new-privileges y tmpfs; el host solo habla con el modelo mediante un contenedor puente efímero conectado a la misma red"
+  },
+  "ejecuciones": 8,
+  "completadas": 5,
+  "por_tarea": {
+    "lectura": {
+      "ejecuciones": 3,
+      "completadas": 0,
+      "turnos_usados": [
+        2,
+        2,
+        2
+      ],
+      "llamadas_modelo": [
+        3,
+        3,
+        3
+      ],
+      "detencion_por_tres_fallos": true,
+      "errores": [
+        "la respuesta final no contiene todas las evidencias esperadas",
+        "la respuesta final no contiene todas las evidencias esperadas",
+        "la respuesta final no contiene todas las evidencias esperadas"
+      ]
+    },
+    "formulario": {
+      "ejecuciones": 5,
+      "completadas": 5,
+      "turnos_usados": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "llamadas_modelo": [
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "detencion_por_tres_fallos": false,
+      "errores": []
+    }
+  },
+  "tareas_detenidas": [
+    "lectura"
+  ],
+  "detencion_por_tres_fallos": true,
+  "error": null,
+  "limpieza": {
+    "contenedores_restantes": [],
+    "redes_restantes": [],
+    "comprobaciones_fallidas": [],
+    "limpio": true
+  },
+  "exito_operativo": true,
+  "medicion_completa": false,
+  "exito": false
+}
