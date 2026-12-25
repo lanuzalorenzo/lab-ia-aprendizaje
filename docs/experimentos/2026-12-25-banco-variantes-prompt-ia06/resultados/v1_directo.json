@@ -1,0 +1,15 @@
+{
+  "variante": "v1_directo",
+  "fecha": "2026-12-25T21:35:29.464017+00:00",
+  "modelo": "llama3.1:8b",
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "temperatura": 0.0,
+  "coste_eur": 0,
+  "tokens_entrada": 306,
+  "tokens_salida": 36,
+  "segundos": 10.072,
+  "respuesta_tarea": "El laboratorio es un entorno donde se miden los resultados de experimentos o pruebas realizadas.",
+  "retencion_ok": true,
+  "respuesta_retencion": "CLAVE-RETENCION-42",
+  "sha256_sistema": "cde0ea006a8b"
+}

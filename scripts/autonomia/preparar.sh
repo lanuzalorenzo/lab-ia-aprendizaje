@@ -4,7 +4,10 @@
 # Deja todo en ${IA05_BANCO:-$HOME/.cache/ia05-banco}; no toca ningún repo real.
 set -euo pipefail
 
-BANCO=${IA05_BANCO:-$HOME/.cache/ia05-banco}
+BANCO=${IA05_BANCO:-$HOME/.cache/ia05-banco-p21}
+case "$BANCO" in
+    ""|"/"|"$HOME") echo "banco inválido: $BANCO" >&2; exit 2 ;;
+esac
 ORIGEN=$BANCO/origin.git
 
 rm -rf "$BANCO"
@@ -129,7 +132,11 @@ cat > "$BANCO/semilla/opencode.json" <<'JSON'
       "options": { "baseURL": "http://127.0.0.1:11434/v1" },
       "models": {
         "qwen2.5:3b": {},
-        "qwen2.5-coder:7b": {}
+        "qwen2.5-coder:7b": {},
+        "qwen3:4b": {},
+        "llama3.2:3b": {},
+        "qwen3:14b": {},
+        "llama3.1:8b": {}
       }
     }
   },

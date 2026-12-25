@@ -1,0 +1,15 @@
+{
+  "variante": "v3_estructurado",
+  "fecha": "2026-12-25T21:35:49.974159+00:00",
+  "modelo": "llama3.1:8b",
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "temperatura": 0.0,
+  "coste_eur": 0,
+  "tokens_entrada": 378,
+  "tokens_salida": 30,
+  "segundos": 10.286,
+  "respuesta_tarea": "{\"resumen\": \"El laboratorio evalúa su propio rendimiento.\"}",
+  "retencion_ok": true,
+  "respuesta_retencion": "CLAVE-RETENCION-42",
+  "sha256_sistema": "9c5e2250d59f"
+}

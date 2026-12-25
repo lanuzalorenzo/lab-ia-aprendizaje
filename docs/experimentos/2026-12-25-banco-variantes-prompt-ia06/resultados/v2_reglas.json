@@ -1,0 +1,15 @@
+{
+  "variante": "v2_reglas",
+  "fecha": "2026-12-25T21:35:39.687714+00:00",
+  "modelo": "llama3.1:8b",
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "temperatura": 0.0,
+  "coste_eur": 0,
+  "tokens_entrada": 360,
+  "tokens_salida": 33,
+  "segundos": 10.223,
+  "respuesta_tarea": "El laboratorio es un lugar donde se miden los resultados de las acciones realizadas.",
+  "retencion_ok": true,
+  "respuesta_retencion": "CLAVE-RETENCION-42",
+  "sha256_sistema": "d959b8bcd11e"
+}
