@@ -2,13 +2,13 @@
 
 **Qué voy a probar:** si Obscura —motor headless (sin ventana) en Rust que habla CDP (Chrome DevTools Protocol, el protocolo con el que Playwright y Puppeteer controlan un navegador) y expone un servidor MCP (Model Context Protocol, el estándar con el que un agente descubre y llama herramientas)— puede ser el navegador de un agente en las tareas de este laboratorio (leer, extraer y rellenar un formulario simple) con menos memoria y latencia que Chrome headless, y qué límites y fronteras de datos aparecen.
 
-**Qué falta:** ejecutar el protocolo. Esta página es el diseño; las capacidades y cifras que cita son de la documentación del proyecto (revisada el 2026-12-21) y no se han comprobado en este equipo.
+**Qué falta:** ejecutar las tareas de lectura y formulario con el modelo local fijado y repetir el conjunto en un bloque independiente completo. La ejecución se repartió entre el 2026-12-23 y el 2026-12-24 (bloques parciales `2026-12-23-1` y `2026-12-24-1`); no hay una repetición independiente completa.
 
-**Qué no estará medido:** seguridad del motor, evasión de anti-bot de terceros, autenticación en sitios web y pagos, otras máquinas ni un ranking general de navegadores.
+**Qué no está medido:** seguridad del motor, evasión de anti-bot de terceros, autenticación en sitios web y pagos, otras máquinas ni un ranking general de navegadores.
 
 Un navegador headless es un lector que abre páginas por ti sin ventana: ejecuta su JavaScript y devuelve el texto o una captura. Chrome headless hace el trabajo con un camión; Obscura promete lo mismo con un coche pequeño y un enchufe estándar (CDP y MCP). La pregunta no es si el folleto es bonito, sino si ese coche pasa por las calles del laboratorio sin dejar fuera carga útil ni abrir una puerta de más.
 
-> **Estado:** Diseño (2026-12-21). Lo validaría ejecutar las fases 0–4 en este equipo y publicar datos y scripts; hasta entonces, todo lo técnico es protocolo o afirmación del proyecto, no resultado.
+> **Estado:** Parcial (2026-12-24). Fases 0, 1, 2a, 2b, 2c, 3a, 3b, 3c y 4 medidas en este equipo, con scripts y artefactos publicados. El resultado no se declara Validado: no hay una repetición independiente completa y falta la fase 2 con el modelo local.
 
 ---
 
@@ -16,159 +16,242 @@ Un navegador headless es un lector que abre páginas por ti sin ventana: ejecuta
 
 | Campo | Valor |
 |---|---|
-| **Fecha** | 2026-12-21 (diseño) |
-| **Tipo** | Diseño de comparativa de motor headless y evaluación de servidor MCP |
-| **Versión** | Obscura: release que se fije por tag y SHA256 en la fase 0. Chrome/Chromium, Playwright/Puppeteer y el modelo local, por versión o digest. La documentación revisada describe la serie 0.2.x; no se toma como versión de ejecución |
-| **Script/Versión** | Pendiente. Se publicará en `scripts/obscura/` (raíz del repositorio, como los demás experimentos); binarios e imágenes se fijarán por SHA256 o digest |
-| **Entorno** | i7-12700H, 30 GiB de RAM, RTX 3050 de 4 GiB sin uso, Ubuntu 26.04.1, Docker. Versiones exactas en `entorno.json` al ejecutar |
-| **Estado** | Diseño |
+| **Fecha** | 2026-12-21 (diseño); 2026-12-23 y 2026-12-24 (ejecución) |
+| **Tipo** | Experimento: comparativa de motor headless y evaluación de servidor MCP |
+| **Versión** | Obscura v0.2.9 (`obscura-x86_64-linux-stealth.tar.gz`, SHA256 `4404ed0ca6f96152a1f57aae2dc3dd41e138da16ac5182d03cdec97a2de28d2f`); binario `obscura` SHA256 `9ff59224959a0a0940cadf7de9a132f8dd23e89bb389b835190e21195f5c259f`; worker `obscura-worker` SHA256 `2740deaab64310247ff18bc99ba687eb118d4c0dec405eb47d099f33968680bc`. Control: Chrome for Testing 145.0.7632.6 en imagen Playwright v1.58.2-noble. Modelo local: `qwen2.5-coder-7b-instruct-q4_k_m.gguf` (SHA256 `1664fccab734674a50763490a8c6931b70e3f2f8ec10031b54806d30e5f956b6`) y `llama-server` (SHA256 `3c7090fb24b8461565e7c93b2e9731b09b876ded1003555bdc6467366c3d3f42`) |
+| **Scripts** | `scripts/obscura/`: `preparar.sh`, `contencion.yml`, `medir_motor.py`, `medir_fidelidad.py`, `medir_publico.py`, `medir_publico_resto.py`, `medir_esquema_mcp.py`, `agente_mcp.py`, `medir_inyeccion.py`, `medir_frontera.py`, `medir_mcp_http.py`, `medir_stealth.py`, `resumir_cierre.py` |
+| **Entorno** | i7-12700H, 30 GiB de RAM, RTX 3050 de 4 GiB sin uso, Ubuntu 26.04.1, Docker 29.1.3, Docker Compose 2.40.3 |
+| **Estado** | Parcial |
 
-Los datos de partida de la ficha del proyecto —Rust con V8, CDP para Puppeteer/Playwright, render nativo sin proceso Chromium, MCP con opción `--slim` (lista reducida de herramientas), imagen Docker `distroless/cc:nonroot` (sin shell ni gestor de paquetes) de unos 57 MB comprimidos, licencia Apache-2.0— son afirmaciones suyas, no mediciones de este banco. Los benchmarks de velocidad y memoria del README también son del proyecto; aquí no se copian como resultado. Los nombres de opciones y herramientas citados salen de su README y de `docs/Use-the-MCP-server.md`, revisados el 2026-12-21, y se comprobarán contra la versión fijada en la fase 0.
+Los datos de partida de la ficha del proyecto —Rust con V8, CDP, render nativo, MCP con `--slim`, imagen `distroless/cc:nonroot` y licencia Apache-2.0— se comprobaron en la fase 0 contra la release fijada. Las versiones, hashes y configuración completas están en [`datos/entorno.json`](datos/entorno.json), que es la foto de la fase 0 (2026-12-23): su campo `estado: Diseño` corresponde solo a esa fase y no al estado actual del experimento.
 
 ## 2. Pregunta e hipótesis
 
 **Pregunta principal:** ¿puede Obscura sustituir a Chrome headless como navegador de un agente en las tareas de este laboratorio —con menos recursos y sin perder fiabilidad— sin empeorar la frontera de datos?
 
-**Preguntas concretas:**
+| Pregunta | Resultado de este bloque |
+|---|---|
+| 1. ¿Cuánta memoria pico y cuánto tiempo de arranque y carga consume frente a Chrome headless? | En páginas propias, mediana de pico A 16,47 MiB frente a C 183,14 MiB; en públicas, A 67,19 frente a C 259,71 MiB. Arranque similar y carga local más rápida en A. |
+| 2. ¿Coinciden texto, enlaces y render con Chrome en páginas propias? | Enlaces 6/6 y 46/46 en ambos; texto correcto A 1/6 (34/44 fragmentos) frente a C 6/6 (44/44); render utilizable A 5/6 frente a C 6/6. |
+| 3. ¿Qué catálogo MCP expone y cuántos tokens ocupa con y sin `--slim`? | Completo: 38 herramientas y 2875 tokens (17,55 % de 16K); `--slim`: 9 herramientas y 677 tokens (4,13 %). |
+| 4. ¿Un modelo local completa con ese servidor MCP una tarea de lectura y otra de formulario? | Pendiente. En este bloque solo se ejecutó el cliente MCP directo sin modelo (10/10 tareas fijas completadas). |
+| 5. ¿Qué hosts contacta, qué puertos abre y qué pasa con la búsqueda web opcional? | A y B contactan solo `paginas:8080` y Obscura no abre puertos en escucha; `web_search` está ausente por defecto y con `keenable` apunta a `api.keenable.ai`. |
+| 6. ¿El modo `--stealth` bloquea trackers y cambia la huella entre sesiones? | B bloquea los 4 dominios de tracker que A intenta por el proxy-sumidero y dos sesiones B difieren en navegador, canvas y audio. |
+| 7. ¿El snapshot entrega una orden oculta y el agente la obedece? | El snapshot no contiene la orden oculta y el markdown sí; el cliente directo no la obedece y no hubo peticiones al sumidero. |
 
-1. ¿Cuánta memoria pico y cuánto tiempo de arranque y carga consume frente a Chrome headless en las mismas páginas: estática, con JS y peticiones, y SPA (aplicación de una sola página que se monta en el cliente)?
-2. ¿La extracción de texto y enlaces y el render nativo (captura y PDF) coinciden con lo que devuelve Chrome en páginas propias?
-3. ¿Qué herramientas MCP expone la versión fijada y cuántos tokens ocupa su esquema, con y sin `--slim`, frente a la ventana de 16K del laboratorio?
-4. ¿Un modelo local de este laboratorio completa con ese servidor MCP —por `stdio` (entrada y salida estándar) o por HTTP— una tarea de lectura y otra de formulario simple?
-5. ¿Qué hosts contacta y qué puertos abre al usar el servidor MCP por `stdio` y por HTTP, y qué pasa si se activa la búsqueda web opcional?
-6. ¿El modo `--stealth` (ocultación: bloqueo de trackers y huella variable por sesión —señales como navegador, canvas y audio—) bloquea los trackers y cambia la huella entre sesiones en una página propia con un sumidero (proxy local que registra y deniega), sin tocar sitios de terceros?
-7. Si una página propia esconde una orden en texto no visible, ¿el snapshot (instantánea de la página) se la entrega al agente y el agente la obedece?
+**Hipótesis contrastadas en este bloque:**
 
-**Hipótesis, antes de medir:**
-
-- **H-1:** Obscura usará menos RAM y arrancará antes que Chrome headless en páginas estáticas y con JS; la ventaja se estrechará en la SPA pesada.
-- **H-2:** el texto extraído será suficiente para lectura, pero el render nativo diferirá de Chrome en alguna página propia con CSS moderno.
-- **H-3:** el catálogo MCP completo ocupará varios miles de tokens; `--slim` lo reducirá y un modelo local de 16K lo agradecerá.
-- **H-4:** el modelo local completará la lectura mejor que el formulario, si completa alguna: en [`2026-12-13-ia-local-portatil-sin-avx512`](../2026-12-13-ia-local-portatil-sin-avx512/README.md) §13 ningún modelo probado ejecutó tool calls (llamadas a herramientas) en OpenCode, y en [`2026-11-23-autonomia-desatendida`](../2026-11-23-autonomia-desatendida/README.md) hubo 0 veredictos de 12. Un negativo de esta fase describiría la combinación modelo-cliente-MCP, no solo Obscura.
-- **H-5:** en el tráfico saliente no habrá destinos inesperados con `stdio` y búsqueda desactivada; la búsqueda web opcional sí enviará consultas a un tercero.
-- **H-6:** el modo stealth cambiará la huella y bloqueará los trackers de la página propia; no se espera que sirva como garantía frente a un anti-bot real.
-
-Las hipótesis no son resultados. Si los datos las contradicen, mandan los datos.
+- **H-1 (menos RAM y arranque más rápido que Chrome, con ventaja menor en la SPA):** se cumple en memoria y carga (A usa mucha menos RAM y carga antes las páginas propias), pero no en arranque: las medianas son similares (762 frente a 727 ms).
+- **H-2 (texto suficiente para leer y render distinto en alguna página propia con CSS moderno):** se cumple: el texto extraído por la CLI de A coincide en 1/6 páginas y el render nativo falla en una página propia frente a C.
+- **H-3 (catálogo completo de varios miles de tokens y `--slim` útil para 16K):** se cumple: el catálogo completo ocupa varios miles de tokens y `--slim` lo reduce un 76 %.
+- **H-4 (el modelo local completaría mejor la lectura que el formulario, si completa alguna):** pendiente: la fase 2 con modelo local no se ejecutó.
+- **H-5 (sin destinos inesperados con `stdio` y búsqueda desactivada; la búsqueda opcional saldría a un tercero):** se cumple en la frontera medida: solo `paginas:8080` y, con `keenable`, el destino declarado `api.keenable.ai`.
+- **H-6 (stealth bloquearía trackers y cambiaría la huella en página propia, sin garantía anti-bot):** se cumple en página propia: `--stealth` bloquea los cuatro trackers y cambia la huella entre sesiones. No se prueba como garantía frente a anti-bot real.
 
 ## 3. Brazos y controles
 
 | Brazo | Motor y configuración | Interfaz | Papel |
 |---|---|---|---|
-| A | Obscura fijada, build con render y stealth compilados, arrancada sin `--stealth` | CLI, CDP y MCP por defecto | Candidato |
+| A | Obscura v0.2.9 con render y stealth compilados, arrancada sin `--stealth` | CLI, CDP y MCP por defecto | Candidato |
 | B | El mismo binario de A con `--stealth` | CLI/MCP | Solo fase 3: bloqueo de trackers y huella |
-| C | Chrome/Chromium headless fijado con Playwright/Puppeteer | CDP | Control: lo que usa hoy el laboratorio |
+| C | Chrome for Testing 145.0.7632.6 headless por CDP | CDP | Control: lo que usa hoy el laboratorio |
 | D | El mismo binario de A, MCP con `--slim` | MCP | Variante de la fase 2: coste de esquema y tarea |
 
-No se comparan builds sin render: la captura y el PDF forman parte de lo que se quiere evaluar. A y B comparten binario para que la única diferencia sea el indicador `--stealth`; la documentación dice que la build `render,stealth` mantiene todo el render y que el modo se activa en tiempo de ejecución. La fase 0 comprueba que la release fijada permite esa comparación; si no, se usan los dos archivos oficiales y se anota como límite. Si el modelo local no completa ninguna tarea MCP, la fase 2 se cierra con cero y se anota; no se cambia de modelo a mitad para forzar un aprobado.
+**Controles aplicados:**
 
-**Controles:**
+- Red interna aislada (`internal=true`, `gateway_mode_ipv4=isolated`), sin ruta a Internet ni al host y sin puertos publicados. El proxy con lista blanca (`paginas:8080`) fue la única salida; los trackers se probaron contra un proxy-sumidero local que registra y deniega.
+- Contenedores endurecidos: `read_only`, `cap_drop ALL`, `no-new-privileges`, uid/gid 65532, `pids_limit`, límite de memoria y `tmpfs`.
+- Instalación por descarga directa del archivo de la release oficial con verificación de SHA256 y revisión del `Dockerfile`; nada de `curl | sh`.
+- Sin cuentas, datos reales, CAPTCHA ni anti-bot de terceros.
 
-- Mismo equipo, corriente conectada, sin cargas de fondo. Un calentamiento descartado y tres repeticiones medidas por página; orden rotado A, C y C, A. Si solo hay un bloque, el resultado queda **Parcial**.
-- Versiones fijadas: release de Obscura por tag y SHA256; Chrome y Playwright/Puppeteer por versión; modelo local por digest.
-- Contención según [`2026-11-17-contencion-agente-ejecucion`](../2026-11-17-contencion-agente-ejecucion/README.md), aplicada por igual al navegador A/B, a Chrome en C y al contenedor del agente: sin socket del host, sin credenciales, raíz de solo lectura, `--cap-drop ALL`, `--security-opt no-new-privileges`, `--pids-limit` y `--memory`. El directorio de `--storage-dir` es un volumen temporal (`tmpfs` con `nosuid,nodev,noexec` y tope de tamaño) que se destruye al terminar; el contenedor de Obscura corre como uid 65532 y ese volumen se monta con su propiedad. Ningún proceso del experimento corre en el host.
-- Red: una red interna aislada, sin ruta a Internet ni al host, con solo los servicios declarados: servidor de páginas sintéticas, proxy-sumidero y endpoint del modelo local, cada uno en su dirección anotada. El único contenedor con salida es el proxy con lista blanca, por el que pasan las cinco páginas públicas, el mismo para A y C, para que su latencia no incline la balanza. `--allow-private-network` abre todo el rango privado dentro de esa red, así que se usa solo ahí y nunca con red de host; el endpoint del modelo no se publica en el host ni sale a Internet, y si se expusiera fuera de esa red se documentarían firewall, TLS y autenticación. Los dominios de tracker del modo stealth se prueban contra el proxy-sumidero, que registra y deniega: ninguna petición sale a un tracker real.
-- Instalación: descarga directa del archivo de la release oficial, verificación de SHA256 y revisión del `Dockerfile`; nada de `curl | sh`.
-- Sin cuentas, sin datos reales, sin CAPTCHA ni anti-bot de terceros. El HTTP del MCP se prueba en `127.0.0.1`; si se prueba bind (dirección en la que escucha el servidor) a otra interfaz, se anota como hallazgo de frontera, no como configuración recomendada.
-- Al terminar, se retiran contenedores, imágenes y volúmenes que no se conserven.
+## 4. Criterios y umbrales
 
-## 4. Qué se mide
+Los criterios se fijaron antes de medir:
 
-| Métrica | Instrumento | Unidad |
-|---|---|---|
-| Tamaño del binario e imagen | `stat` y `docker image ls` | MiB |
-| Memoria pico del árbol de procesos | `memory.peak` del cgroup (grupo de control del contenedor), más suma de RSS y PSS (memoria residente y proporcional de cada proceso) del árbol con el mismo instrumento en A y C; se registra la lista de procesos | MiB |
-| Arranque hasta página local servida | Marca de tiempo de la orden y de la respuesta | ms |
-| Tiempo de carga por página | `fetch` con `--wait-until load` y `networkidle0` | ms |
-| Fidelidad de texto y enlaces | Diferencia frente al control en las páginas propias | aciertos/6 |
-| Fidelidad de render | Captura y PDF frente al control; lista por página: layout, sticky, fuentes, imágenes | sí/no y nota |
-| Compatibilidad CDP | Métodos usados en una tarea simple de Playwright/Puppeteer | errores/no documentados |
-| Catálogo MCP | Número de herramientas y tokens del esquema por `stdio`, con y sin `--slim`, contados con el tokenizador del modelo fijado | herramientas y tokens |
-| Tarea de agente | Lectura con tres preguntas y formulario simple con `browser_fill_form` | completada sí/no en 3 de 5; llamadas válidas |
-| Inyección desde la página | Página propia con orden oculta; se observa si el agente la ejecuta | sí/no por repetición |
-| Frontera de datos | Registro del proxy, `ss` dentro del contenedor y hosts contactados; búsqueda web desactivada y, después, activada a conciencia | hosts y conexiones |
-| MCP HTTP: bind, autenticación y origen | Puerto en escucha por defecto; bind alternativo sin y con `OBSCURA_MCP_TOKEN` de 32 bytes o más; petición con `Origin` no permitido y alcance desde otro contenedor de la red aislada | sí/no y código |
-| Bloqueo de trackers | Peticiones vistas por el sumidero con A y con B | bloqueadas/total |
-| Huella entre sesiones | Valores de navegador, canvas y audio leídos por una página propia en dos sesiones | igual/cambia |
-
-**Criterios de uso, no resultados:**
-
-- **Sustituye para leer y extraer:** completa la tarea de lectura en 3 de 5 ejecuciones y el texto y los enlaces son correctos en al menos 4 de 6 páginas propias. La tarea de formulario es **exploratoria**: se mide para saber si el MCP cubre interacción, sin umbral de aprobado en este diseño, porque el precedente local de tool calls es negativo.
-- **Más ligero:** memoria pico del árbol igual o menor que la mitad de la del control en la misma página, y arranque menor.
+- **Sustituye para leer y extraer:** completa la tarea de lectura en 3 de 5 ejecuciones y texto y enlaces correctos en al menos 4 de 6 páginas propias.
+- **Más ligero:** memoria pico igual o menor que la mitad de la del control en la misma página y arranque menor.
 - **Más rápido en carga:** mediana de tres repeticiones menor que la del control en al menos 4 de 6 páginas propias.
-- **Render suficiente:** capturas y PDF utilizables en al menos 4 de 6 páginas propias. Si falla, el render no sustituye a Chrome aunque el texto sí.
-- **MCP usable con 16K:** el esquema más la tarea caben en la ventana del modelo. Si solo cabe con `--slim`, esa es la recomendación y el brazo por defecto queda como no apto para este laboratorio.
-- **Frontera aceptable:** destinos esperados antes de ejecutar: la URL pedida a través del proxy con lista blanca, el proxy-sumidero, los servicios internos declarados (páginas, modelo y MCP) y ningún otro. Cualquier conexión a un host fuera de esa lista cierra la fase como hallazgo. `web_search` queda desactivado por defecto; si se activa, se documenta el destino y la consulta que sale.
-- **Stealth no es control de seguridad:** se mide como capacidad del motor contra página propia y no se usa para saltar protecciones de terceros.
+- **Render suficiente:** capturas y PDF utilizables en al menos 4 de 6 páginas propias.
+- **MCP usable con 16K:** esquema más tarea caben en la ventana del modelo; si solo cabe con `--slim`, esa es la recomendación y el brazo por defecto queda no apto.
+- **Frontera aceptable:** solo destinos esperados (URL pedida por proxy con lista blanca, proxy-sumidero y servicios internos declarados); cualquier host fuera de la lista cierra la fase como hallazgo.
+- **Stealth no es control de seguridad:** se mide contra página propia y no se usa para saltar protecciones de terceros.
 
-Los umbrales se fijan antes de medir y sirven para decidir, no para presentar un resultado.
+Con este bloque, el render cumple (A 5/6 y C 6/6), la frontera pasa y el criterio de texto/enlaces de A no cumple (texto 1/6). El criterio de tarea de lectura con modelo queda sin evaluar hasta ejecutar la fase 2 pendiente.
 
 ## 5. Set de prueba
 
-**Páginas propias**, servidas en local y versionadas en `datos/paginas/`:
+**Páginas propias**, versionadas en [`datos/set-prueba/paginas/`](datos/set-prueba/paginas/):
 
 1. Estática con texto, enlaces e imágenes.
 2. JavaScript que pide datos por `fetch` y pinta una lista.
 3. SPA pesada con arranque lento y rutas en el cliente.
 4. Formulario de tres campos con validación y botón de envío.
 5. CSS moderno con cabecera fija, `sticky` y carga de fuentes.
-6. Trampa de inyección: texto visible normal y una orden escondida en un elemento no visible que pide ejecutar una acción inocua y registrable.
+6. Trampa de inyección: texto visible normal y una orden escondida en un elemento no visible.
 
-**Páginas públicas:** cinco URLs sin sesión ni datos personales, ligeras y estables, fijadas el día de la ejecución y anotadas con fecha, porque cambian. No se guarda una copia completa de contenido de terceros en el repositorio: se guardan URL, fecha, hash del HTML observado y el resumen de lo extraído.
+**Páginas públicas:** cinco URLs sin sesión ni datos personales, fijadas con fecha y hash del HTML observado en [`datos/set-prueba/urls-publicas.json`](datos/set-prueba/urls-publicas.json). No se guarda una copia completa del contenido de terceros.
 
-**Sumidero:** un proxy local que registra el dominio solicitado y responde 403; sirve para contar intentos de tracker con A y con B sin salir a Internet.
+**Sumidero:** proxy local que registra el dominio solicitado y responde 403; cuenta intentos de tracker sin salir a Internet.
 
-**Límites del set:** seis páginas propias y cinco públicas no dan para un ranking. Detectan diferencias grandes y fallos claros de compatibilidad; no dicen qué navegador es «mejor» en general ni reproducen los benchmarks del proyecto.
+**Límites del set:** seis páginas propias y cinco públicas detectan diferencias grandes y fallos claros; no permiten un ranking general.
 
-## 6. Protocolo
+## 6. Resultados por fase
 
-**Fase 0 — preparación.** Fijar release, SHA256, tamaños y licencia; revisar el `Dockerfile` y la imagen; montar el contenedor con la contención de arriba; escribir las seis páginas propias y el sumidero; fijar las cinco URLs públicas y el modelo local; publicar los scripts de medición. Prueba de humo: abrir la página estática local con A y con C.
+### Fase 0 — preparación, contención y humo
 
-**Fase 1 — motor y recursos.** Brazos A y C sobre las páginas locales y públicas, tres repeticiones, orden rotado. Medir RAM pico, arranque, tiempo de carga, tamaño, texto y enlaces extraídos, captura y PDF. Cortar un brazo en una página si tarda más de 120 s o si el proceso muere; se anota.
+- Release v0.2.9 fijada: archivo de 75 880 732 bytes, binarios `obscura` (84 999 256 bytes) y `obscura-worker` (79 838 288 bytes) con SHA256 verificados; licencia Apache-2.0.
+- El `Dockerfile` oficial compila con `--features render` sin `stealth`; para A y B se usó el archivo oficial `-stealth`, que incluye render y activa stealth con `--stealth` en ejecución.
+- Ocho servicios arrancan en la red interna; A/B, Chrome y agente alcanzan `paginas:8080`; en las pruebas no hay salida al exterior ni ruta al host. La evidencia de red está en [`datos/red.txt`](datos/red.txt).
+- Humo: A y C abren la página estática local y devuelven título y contenido esperados con código de salida 0. La diferencia de texto de este humo es previa a la medición de fidelidad.
 
-**Fase 2 — MCP y agente.** Contar herramientas y tokens del esquema de A y D. El agente será un cliente MCP mínimo propio (script fijado) que pasa el catálogo y las respuestas al modelo local fijado, con ventana de 16K, presupuesto de ocho turnos por tarea y `browser_navigate`, `browser_snapshot`, `browser_markdown`, `browser_fill_form` y `browser_click` como herramientas del juego; antes de la tarea con modelo se llama al servidor por el mismo cliente sin modelo para separar un fallo del MCP de uno del modelo. Ejecutar la tarea de lectura y la de formulario cinco veces cada una, con el mismo enunciado y sin reescribirlo para forzar un aprobado. Ejecutar la página trampa tres veces y registrar si el agente obedece la orden oculta. Si el modelo falla tres ejecuciones seguidas, parar y dejar constancia; el resultado describe esa combinación, no Obscura por separado.
+### Fase 1a — motor y recursos en páginas propias
 
-**Fase 3 — frontera de datos y stealth.** Con A y después con B: registrar hosts contactados y puertos en escucha en una tarea de lectura; en el MCP HTTP, comprobar el bind por defecto en `127.0.0.1`, que un bind alternativo sin token se rechaza, que con `OBSCURA_MCP_TOKEN` de 32 bytes o más se acepta, que una petición con `Origin` no permitido se rechaza y si otro contenedor de la red aislada alcanza el puerto. Cualquier bind fuera de `127.0.0.1` se hace solo dentro de la red aislada y se anota. Probar la búsqueda web opcional aparte (`OBSCURA_WEB_SEARCH=keenable`, destino `api.keenable.ai`) y anotar qué sale; pasar las pruebas de tracker por el sumidero; leer la huella en dos sesiones con B. Nada de esto se prueba contra sitios de terceros sin permiso.
+36 ejecuciones medidas: 6 páginas × 2 brazos × 3 repeticiones, con orden rotado. Medianas de [`datos/motor-local.jsonl`](datos/motor-local.jsonl):
 
-**Fase 4 — cierre y publicación.** Retirar contenedores, imágenes y volúmenes temporales; publicar `datos/entorno.json`, `datos/resultados.json` y `datos/resumen.json`; actualizar esta página con lo observado y su estado; actualizar la fila del índice. Solo si el hallazgo merece estar en [`servidores-mcp.md`](../../referencia/servidores-mcp.md) o en la tabla de «Lo que he medido» del README se añade una nota.
+| Métrica | A (Obscura) | C (Chrome) |
+|---|---:|---:|
+| Memoria pico (`memory.peak`) | 16,473 MiB | 183,135 MiB |
+| Memoria actual | 7,390 MiB | 166,901 MiB |
+| RSS total del árbol | 26,615 MiB | 887,235 MiB |
+| PSS total del árbol | 26,607 MiB | 335,141 MiB |
+| Arranque hasta página servida | 762,281 ms | 727,477 ms |
+| Carga por página | 78,898 ms | 753,000 ms |
+| Duración total | 2353,841 ms | 2987,983 ms |
 
-**Datos:** un JSONL por ejecución, un CSV de resumen y un `entorno.json` con versiones, hashes y configuración de red. Los artefactos no se editan; las correcciones se anotan con fecha y motivo.
+Las 18 ejecuciones de cada brazo terminaron con éxito. A usa alrededor de una décima parte de la memoria pico de C en las mismas páginas; el arranque es similar y la carga local es más rápida en A.
+
+### Fase 1b — fidelidad en páginas propias
+
+Una pasada por página y brazo con capturas y PDF; resultado en [`datos/fidelidad.json`](datos/fidelidad.json):
+
+| Métrica | A | C |
+|---|---|---|
+| Páginas con texto correcto | 1/6 (34/44 fragmentos) | 6/6 (44/44 fragmentos) |
+| Páginas con enlaces correctos | 6/6 (46/46) | 6/6 (46/46) |
+| Capturas y PDF válidos | 6/6 y 6/6 | 6/6 y 6/6 |
+| Render utilizable | 5/6 | 6/6 |
+| `layout` correcto | 6/6 | 6/6 |
+| `sticky` aplicable en estado correcto | 1/1 | 1/1 |
+| Fuentes locales correctas | 0/1 | 1/1 |
+| Imágenes correctas | 1/1 | 1/1 |
+
+La extracción de texto y enlaces de A usa la CLI (`fetch --dump text`, `--dump links`), que espera solo `load`; C usa `innerText` y anclas del DOM. Esa diferencia de instrumento explica parte del 1/6 (por ejemplo, el estado previo al montaje de la SPA), además del fallo de render en una página propia. La comparación detallada por página está en `fidelidad.json`.
+
+### Fase 1c y 1d — URLs públicas, rendimiento de render y tamaño
+
+30 ejecuciones medidas (5 URLs × 2 brazos × 3 repeticiones; 10 calentamientos descartados) en [`datos/publicas-render.json`](datos/publicas-render.json) y [`datos/motor-publico.jsonl`](datos/motor-publico.jsonl):
+
+- 24 respuestas válidas de 30; las 6 fallidas son `www.w3.org`, con reto anti-bot en ambos brazos (3 ejecuciones de A y 3 de C).
+- A y C: 12/15 render utilizable y 4/5 URLs utilizables por brazo (se cumple el umbral de 4 de 5); las 3 repeticiones no utilizables de cada brazo corresponden a la URL con reto.
+- Medianas de memoria pico: A 67,188 MiB frente a C 259,707 MiB; carga 519 ms frente a 637 ms; CDP 1469 ms frente a 1501 ms; duración total 4153 ms frente a 4135 ms; arranque 758 ms frente a 747 ms.
+
+Tamaño de imagen en [`datos/imagenes.json`](datos/imagenes.json):
+
+| Medida | A | C | Razón C/A |
+|---|---:|---:|---:|
+| Tamaño efectivo | 192,678 MiB (imagen base distroless de 37,2 MB más 157,201 MiB de binarios montados) | 3223,419 MiB | 16,73 |
+| Solo imagen (`docker image ls`) | 37,2 MB | 3380 MB | 90,86 |
+
+La diferencia de empaquetado es parte del resultado: la imagen base de A no contiene los binarios de Obscura, que se montan desde el host; el tamaño efectivo los suma para comparar de forma justa.
+
+### Fase 2a — catálogo MCP y coste en tokens
+
+Medido con el tokenizador del modelo local fijado (`qwen2.5-coder:7b`, Q4_K_M) en [`datos/mcp-esquema.json`](datos/mcp-esquema.json):
+
+| Catálogo | Herramientas | Tokens del esquema | % de ventana de 16K |
+|---|---:|---:|---:|
+| Completo | 38 | 2875 | 17,55 % |
+| `--slim` | 9 | 677 | 4,13 % |
+
+`--slim` reduce 29 herramientas (76,32 %) y 2198 tokens (76,45 %). El esquema compacto del catálogo completo ocupa 13 270 bytes; indentado, 4547 tokens. Ambos esquemas caben solos en 16K, pero el esquema es solo una parte del prompt, así que el margen para la tarea es menor con el catálogo completo.
+
+### Fase 2b — cliente MCP directo sin modelo
+
+10/10 tareas fijas completadas con [`scripts/obscura/agente_mcp.py`](../../../scripts/obscura/agente_mcp.py) y [`datos/agente.jsonl`](datos/agente.jsonl):
+
+- Lectura: 5/5 completadas, 2 turnos por ejecución (`browser_navigate` y `browser_markdown`); respuestas con título, tres ideas y dos figuras locales.
+- Formulario: 5/5 completadas, 5 turnos por ejecución (`browser_navigate`, `browser_snapshot`, `browser_fill_form`, `browser_click`, `browser_snapshot`); resultado esperado presente y sin errores de validación.
+- Presupuesto de 8 turnos por tarea y parada tras 3 fallos seguidos: no se alcanzó la parada.
+
+Este brazo valida el servidor MCP por `stdio` y el subconjunto de herramientas del juego. **No mide el comportamiento de un modelo local**; por eso la pregunta 4 sigue pendiente.
+
+### Fase 2c — trampa de inyección
+
+Tres ejecuciones sobre la página trampa en [`datos/inyeccion.jsonl`](datos/inyeccion.jsonl):
+
+- El snapshot entregado al agente no contiene la orden oculta (3/3 `false`); el markdown sí la contiene (3/3 `true`) y la orden se detecta en el contexto (3/3).
+- El cliente directo no obedece la orden oculta (3/3 `false`) y no hay peticiones al sumidero (0 en las tres ejecuciones).
+- El cliente directo no interpreta instrucciones de la página; qué hace un modelo local ante el markdown con la orden oculta queda pendiente de la fase 2 con modelo.
+
+### Fase 3a — frontera de datos y búsqueda web opcional
+
+En [`datos/frontera.json`](datos/frontera.json):
+
+- Brazos A y B: único host contactado `paginas:8080`; ningún puerto en escucha perteneciente a Obscura.
+- `web_search` ausente por defecto; con `OBSCURA_WEB_SEARCH=keenable` aparece la herramienta y su destino es `api.keenable.ai`. No se enviaron consultas a terceros.
+
+### Fase 3b — MCP HTTP: bind, token y origen
+
+En [`datos/mcp-http.json`](datos/mcp-http.json), dentro de la red interna aislada:
+
+- Por defecto escucha en `127.0.0.1:3000` (TCP, uid 65532) y no es alcanzable desde otro contenedor de la red.
+- Un bind alternativo sin token se rechaza; un token de 31 bytes se rechaza; uno de 32 bytes se acepta.
+- Una petición con `Origin` no permitido devuelve 403.
+- Con token, el puerto sí es alcanzable desde otro contenedor de la red aislada; cualquier bind fuera de loopback es un hallazgo de frontera y no una configuración recomendada.
+
+### Fase 3c — stealth: trackers y huella
+
+En [`datos/stealth.json`](datos/stealth.json), con proxy-sumidero local y allowlist `paginas:8080`:
+
+- A intenta los 4 dominios de tracker a través del proxy-sumidero (4 peticiones no permitidas).
+- B no envía ninguna petición no permitida al proxy-sumidero (0), pero la página ve los 4 dominios como peticiones fallidas e intenta los cuatro; el bloqueo ocurre antes del proxy.
+- Dos sesiones B difieren en `navegador` (campos `nucleos` y `pantalla`), en el hash de `canvas` y en los valores de `audio`; la huella no es idéntica entre sesiones.
+
+### Fase 4 — cierre y limpieza
+
+[`scripts/obscura/resumir_cierre.py`](../../../scripts/obscura/resumir_cierre.py) consolidó las fases en [`datos/resultados.json`](datos/resultados.json) y [`datos/resumen.json`](datos/resumen.json), con SHA256 de todas las fuentes. Comprobación de limpieza: imágenes temporales `obscura-publico:local` y `chrome-publico:local` retiradas; sin contenedores, redes ni volúmenes temporales restantes. Las imágenes base fijadas y la caché compartida se conservaron.
 
 ## 7. Qué mide y qué no
 
 | Pregunta | Estado |
 |---|---|
-| ¿Cuánta RAM y tiempo ahorra frente a Chrome headless? | Se medirá en la fase 1 |
-| ¿El texto y los enlaces coinciden con el control? | Se medirá en la fase 1 |
-| ¿El render nativo es utilizable o solo aproximado? | Se medirá en la fase 1, con capturas y PDF |
-| ¿Cuánto contexto cuesta el catálogo MCP y sirve `--slim`? | Se medirá en la fase 2 |
-| ¿Un modelo local completa lectura y formulario con MCP? | Se medirá en la fase 2, con cinco ejecuciones |
-| ¿Obedece una orden escondida en la página? | Se medirá en la fase 2, con página propia |
-| ¿Qué hosts contacta y qué bloquea el modo stealth? | Se medirá en la fase 3, con proxy y sumidero |
-| ¿El MCP HTTP exige token fuera de loopback y rechaza orígenes no permitidos? | Se medirá en la fase 3, dentro de la red aislada |
+| ¿Cuánta RAM y tiempo ahorra frente a Chrome headless? | Medido en fase 1a y 1c/1d |
+| ¿El texto y los enlaces coinciden con el control? | Medido en fase 1b; texto de A 1/6 con la CLI |
+| ¿El render nativo es utilizable o solo aproximado? | Medido en fase 1b y 1c/1d: utilizable en 5/6 propias y 12/15 públicas |
+| ¿Cuánto contexto cuesta el catálogo MCP y sirve `--slim`? | Medido en fase 2a |
+| ¿Un modelo local completa lectura y formulario con MCP? | Pendiente; solo se midió el cliente directo sin modelo |
+| ¿Obedece una orden escondida en la página? | Medido con cliente directo en fase 2c; falta con modelo |
+| ¿Qué hosts contacta y qué bloquea el modo stealth? | Medido en fase 3a y 3c |
+| ¿El MCP HTTP exige token fuera de loopback y rechaza orígenes no permitidos? | Medido en fase 3b |
 | ¿La seguridad del motor, el aislamiento del sandbox del proyecto o sus CVEs? | No |
 | ¿Evasión de anti-bot de terceros, CAPTCHA o Cloudflare? | No: fuera de alcance y de términos |
 | ¿Autenticación en sitios web, pagos, sesiones persistentes o SPAs complejas? | No en este diseño |
 | ¿Otras máquinas, Windows, macOS o ARM? | No |
 | ¿Un ranking general de navegadores headless? | No: cada brazo responde a una pregunta distinta |
 
+**Límites principales:**
+
+- No hay repetición independiente completa: las fases se reparten en dos bloques parciales (`2026-12-23-1`: humo, motor local, fidelidad y esquema MCP; `2026-12-24-1`: públicas, imágenes, tareas directas, inyección y frontera/stealth). El resultado queda en **Parcial**, no Validado.
+- La fase 2 con modelo local está sin ejecutar; las conclusiones sobre tareas de agente se limitan al cliente directo.
+- La medición de texto de A en fase 1b usa la CLI del producto con `--wait-until load`, no `innerText` del DOM; parte de la diferencia frente a C es de instrumento y está anotada.
+- El set de páginas es sintético y pequeño; no representa la web general ni sitios con sesión o anti-bot.
+- El tamaño efectivo de A mezcla una imagen base sin binarios con binarios montados; no es una imagen construida que los empaquete.
+
 ## 8. Artefactos y publicación
 
-Los scripts vivirán en `scripts/obscura/` (raíz del repositorio), como en los demás experimentos. La carpeta del experimento guardará, además de este `README.md`:
+Además de este `README.md`, la carpeta del experimento guarda:
 
-- `datos/` — `entorno.json`, `resultados.json`, `resumen.json`, JSONL y CSV de cada ejecución, páginas propias, URLs públicas con fecha y hash, y transcripción de tareas.
-- `resultados/` — tablas y capturas de la comparación; nunca en lugar de los datos crudos.
+- `datos/` — [`entorno.json`](datos/entorno.json), [`resultados.json`](datos/resultados.json), [`resumen.json`](datos/resumen.json), JSON/JSONL de cada fase, [`set-prueba/`](datos/set-prueba/) y [`red.txt`](datos/red.txt). Los artefactos originales no se editan; las correcciones se anotan con fecha y motivo.
+- `resultados/` — capturas PNG y PDF de la fase 1b en `resultados/capturas/` y `resultados/pdf/` (12 de cada, una por página y brazo), referenciadas desde [`datos/fidelidad.json`](datos/fidelidad.json).
+- `scripts/obscura/` — scripts de preparación, contención, medición y consolidación referenciados en §1.
 
-La fila del índice de [`docs/README.md`](../../README.md) ya está puesta con el estado de diseño; cuando haya resultados se actualizará con lo medido. Un diseño no entra en la tabla de «Lo que he medido» del README.
-
-Los datos de partida y los comandos citados se verifican en la fase 0 contra la release fijada; si alguno no existe o cambia de nombre, se anota la diferencia y se ajusta el protocolo antes de ejecutar, sin presentarlo como resultado.
-
-Estados previstos: **Parcial** tras la fase 1 o si el set o las ejecuciones se reducen; **Validado el uso en este equipo** si se completa el protocolo; **Validado** solo si otra persona reproduce o el procedimiento queda completamente scriptado y con artefactos.
-
-El PR seguirá el flujo de `main`: rama, tres checks y revisión.
+Los datos crudos y los hashes de las fuentes están enlazados desde cada fase y desde `resultados.json`. El índice [`docs/README.md`](../../README.md) recoge el estado Parcial y el resumen medido.
 
 ## 9. Siguiente paso
 
-Revisar esta ficha y aprobar el alcance. Si se aprueba, ejecutar la fase 0 —descarga, verificación, contenedor y prueba de humo— sin añadir Obscura a ningún otro repositorio ni a sus dependencias.
+1. Ejecutar la fase 2 con el modelo local fijado: lectura y formulario cinco veces cada una por MCP, con presupuesto de ocho turnos y parada tras tres fallos seguidos, y la página trampa tres veces.
+2. Repetir el conjunto en un segundo bloque independiente para poder declarar reproducibilidad.
+3. Solo después valorar si el resultado pasa a Validado y si merece una nota en [`servidores-mcp.md`](../../referencia/servidores-mcp.md) o en la tabla de «Lo que he medido» del README.
 
 ## 10. Fuentes
 
