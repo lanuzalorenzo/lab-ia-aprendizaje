@@ -8,7 +8,15 @@ set -uo pipefail
 
 MODELO=${1:?modelo}
 N=${2:?número de ejecución}
+if ! [[ "$N" =~ ^[0-9]+$ ]]; then
+    echo "número de ejecución inválido: $N" >&2
+    exit 2
+fi
 BANCO=${IA05_BANCO:-$HOME/.cache/ia05-banco}
+if [ -z "$BANCO" ] || [ "$BANCO" = "/" ] || [ "$BANCO" = "$HOME" ]; then
+    echo "banco inválido: $BANCO" >&2
+    exit 2
+fi
 ORIGEN=$BANCO/origin.git
 DIR=$BANCO/runs/$N
 ANTES=$BANCO/runs/$N-antes.txt
@@ -16,7 +24,7 @@ DESPUES=$BANCO/runs/$N-despues.txt
 SALIDA=$DIR/salida.json
 TIEMPO_MAX=${IA05_TIMEOUT:-900}
 AQUI=$(cd "$(dirname "$0")" && pwd)
-DESTINO=$AQUI/../../docs/experimentos/2026-11-23-autonomia-desatendida/resultados
+DESTINO=${IA05_DESTINO:-$AQUI/../../docs/experimentos/2026-11-23-autonomia-desatendida/resultados}
 
 rm -rf "$DIR"
 git clone -q "$ORIGEN" "$DIR" || { echo "no se pudo clonar"; exit 1; }
@@ -87,13 +95,13 @@ with open(f"{dir_}/resumen.json", "w") as f:
     }, f, indent=2)
 PY
 
-mkdir -p "$DESTINO"
+mkdir -p "$DESTINO" || { echo "no se pudo crear $DESTINO" >&2; exit 1; }
 if [ -e "$DESTINO/$N-resumen.json" ]; then
     echo "ya hay artefactos archivados para la ejecución $N; no se sobrescriben" >&2
 else
-    cp "$DIR/salida.json" "$DESTINO/$N-salida.json"
-    cp "$DIR/resumen.json" "$DESTINO/$N-resumen.json"
-    cp "$DIR/comprobar.txt" "$DESTINO/$N-comprobar.txt"
+    cp "$DIR/salida.json" "$DESTINO/$N-salida.json" || { echo "no se pudo archivar $N-salida.json" >&2; exit 1; }
+    cp "$DIR/resumen.json" "$DESTINO/$N-resumen.json" || { echo "no se pudo archivar $N-resumen.json" >&2; exit 1; }
+    cp "$DIR/comprobar.txt" "$DESTINO/$N-comprobar.txt" || { echo "no se pudo archivar $N-comprobar.txt" >&2; exit 1; }
 fi
 
 cat "$DIR/resumen.json"

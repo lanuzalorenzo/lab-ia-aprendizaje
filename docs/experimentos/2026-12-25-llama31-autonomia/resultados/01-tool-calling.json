@@ -1,0 +1,18 @@
+{
+  "modelo": "llama3.1:8b",
+  "disponible": true,
+  "digest": "46e0c10c039e019119339687c3c1757cc81b9da49709a3b3924863ba87ca666e",
+  "parametros": "8.0B",
+  "cuantizacion": "Q4_K_M",
+  "temperatura": 0.0,
+  "coste_eur": 0,
+  "segundos": 14.495,
+  "tokens_entrada": 179,
+  "tokens_salida": 21,
+  "tool_call": true,
+  "herramienta": "escribir_nota",
+  "argumentos": {
+    "texto": "HOLA"
+  },
+  "respuesta": ""
+}
