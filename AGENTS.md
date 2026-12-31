@@ -27,7 +27,7 @@ El contrato completo —apertura llana, jerga, estados, evidencias y claridad qu
 
 ## Gobernanza
 
-`main` exige PR, los tres checks de CI y rama actualizada; solo el propietario fusiona, salvo las PRs de Dependabot de parche y minor, que fusiona el flujo automático si pasan los checks. La línea base pública se aplica sin excepción: Gitleaks sobre el historial completo, Dependabot con auto-merge de parche y minor, política de eventos para `pull_request_target`, permisos mínimos y `main` protegida.
+`main` exige PR, los checks de CI y rama actualizada; solo el propietario fusiona, salvo las PRs de Dependabot de parche y minor, que fusiona el flujo automático si pasan los checks. La línea base pública se aplica sin excepción: Gitleaks sobre el historial completo, Dependabot con auto-merge de parche y minor, política de eventos para `pull_request_target`, permisos mínimos y `main` protegida.
 
 ## Verificación
 
@@ -36,7 +36,7 @@ python3 -m compileall -q scripts
 gitleaks detect --source . --redact --verbose --exit-code 2
 ```
 
-La sintaxis de los scripts y los secretos se comprueban aquí; los enlaces y anclas, con la acción compartida de [`core`](https://github.com/lanuzalorenzo/core) desde `.github/workflows/ci.yml`.
+La sintaxis de los scripts y los secretos se comprueban aquí; los enlaces y anclas, y la cabecera y los estados de la documentación, con las acciones compartidas de [`core`](https://github.com/lanuzalorenzo/core) desde `.github/workflows/ci.yml`.
 
 ## Commits
 
